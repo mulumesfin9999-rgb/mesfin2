@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Double Slit — PHYS 102</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0; padding: 16px; background: #f4f6fa; color: #1a2540; }
+  h1 { margin: 0 0 4px 0; font-size: 22px; color: #1a3a7a; }
+  .subtitle { color: #5a6a85; font-size: 14px; margin-bottom: 16px; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .card { background: white; border-radius: 10px; padding: 16px; margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .grid { display: grid; gap: 16px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr !important; } }
+  .section-title { font-size: 16px; font-weight: 700; color: #1a3a7a;
+    margin-bottom: 8px; padding-bottom: 6px; border-bottom: 2px solid #d9e2f3; }
+  .info { background: #fff8e1; border-left: 3px solid #f0b800;
+    padding: 10px 12px; border-radius: 6px; font-size: 13px;
+    margin-bottom: 12px; color: #5a4a00; }
+  .help { background: #f0f7ff; border-left: 3px solid #2a5db0;
+    padding: 10px 12px; border-radius: 6px; font-size: 13px;
+    margin: 12px 0; color: #1a3a7a; }
+  .controls { display: grid; gap: 12px; margin-bottom: 12px; }
+  .control { display: flex; flex-direction: column; }
+  .control label { font-size: 13px; font-weight: 600; color: #1a3a7a;
+    margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .control .value { font-family: monospace; color: #2a5db0; font-weight: 700; }
+  input[type="range"] { width: 100%; accent-color: #2a5db0; }
+  select { padding: 6px 8px; border-radius: 6px; border: 1px solid #d8dde8;
+    font-size: 13px; width: 100%; }
+  button { padding: 8px 16px; border: none; border-radius: 6px;
+    font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  button.primary { background: #2a5db0; color: white; }
+  button.primary:hover { background: #1a4590; }
+  button.secondary { background: #e0e6f0; color: #1a3a7a; }
+  button.secondary:hover { background: #c8d2e4; }
+  button.danger { background: #d9544f; color: white; }
+  button.danger:hover { background: #b53a35; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .button-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  canvas { width: 100%; height: auto; border: 1px solid #d8dde8;
+    border-radius: 6px; background: white; display: block; }
+  .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px; margin-top: 12px; }
+  .readout { background: #f4f6fa; padding: 8px 10px; border-radius: 6px;
+    border-left: 3px solid #2a5db0; }
+  .readout .label { font-size: 11px; color: #5a6a85;
+    text-transform: uppercase; letter-spacing: 0.5px; }
+  .readout .num { font-family: monospace; font-size: 16px; font-weight: 700; color: #1a2540; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th, td { padding: 6px 8px; border: 1px solid #d8dde8;
+    text-align: center; font-family: monospace; }
+  th { background: #d9e2f3; color: #1a3a7a; font-weight: 700; }
+  tr:nth-child(even) td { background: #f8fafd; }
+  .stats-box { background: #e8f4ff; border: 1px solid #b8daf0;
+    border-radius: 6px; padding: 12px; margin-top: 12px; }
+
+  /* PhysiLab header band */
+  .header { background: linear-gradient(135deg, #14306b 0%, #1f4ea8 100%);
+    color: white; padding: 18px 24px; border-radius: 14px;
+    margin-bottom: 16px; box-shadow: 0 2px 8px rgba(20,48,107,0.25);
+    border-bottom: 4px solid #d97706; }
+  .header-row { display: flex; align-items: center; gap: 14px; }
+  .logo-box { width: 52px; height: 52px;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; }
+  .h-tag { font-size: 11px; letter-spacing: 1.6px; opacity: 0.85;
+    font-weight: 600; color: #bcd0f0; }
+  .h-title { margin: 2px 0 0 0; color: white; font-size: 22px;
+    font-weight: 700; letter-spacing: -0.3px; }
+  .h-sub { margin-top: 4px; opacity: 0.88; font-size: 13px;
+    color: white; max-width: 720px; }
+
+  /* Mission panel */
+  .mission-card { background: white; border-radius: 10px; padding: 16px;
+    margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border-left: 4px solid #d97706; }
+  .mission-header { display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 10px; }
+  .mission-header h3 { margin: 0; color: #14306b; font-size: 16px; }
+  .mission-progress { font-size: 12px; color: #5a6a85; font-weight: 600; }
+  .mission-list { list-style: none; padding: 0; margin: 0; }
+  .mission-list li { padding: 8px 12px; border-radius: 6px;
+    background: #f4f6fa; margin-bottom: 6px; font-size: 13px;
+    color: #5a6a85; transition: all 0.15s;
+    display: flex; align-items: flex-start; gap: 10px; }
+  .mission-list li.active { background: #fff3e0; color: #14306b;
+    border-left: 3px solid #d97706; font-weight: 600; }
+  .mission-list li.done { background: #e8f5e8; color: #15803D;
+    text-decoration: line-through; opacity: 0.85; }
+  .mission-list li .mn-num { font-weight: 700; min-width: 22px; }
+  .ms-status { margin-top: 10px; font-size: 12.5px; min-height: 18px;
+    padding: 6px 10px; border-radius: 6px; }
+  .ms-status.ok { background: #e8f5e8; color: #15803D; }
+  .ms-status.bad { background: #fde8e8; color: #b53a35; }
+  .ms-status.info { background: #e8f0fc; color: #14306b; }
+
+</style></head><body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-row">
+      <div class="logo-box">
+        <svg viewBox="0 0 100 100" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 18 74 Q 30 22 50 22 Q 70 22 82 74" stroke="#fff" stroke-width="7"
+                fill="none" stroke-linecap="round"/>
+          <circle cx="18" cy="74" r="9" fill="#d97706"/>
+          <circle cx="82" cy="74" r="9" fill="#d97706"/>
+        </svg>
+      </div>
+      <div>
+        <div class="h-tag">PHYSILAB · VIRTUAL PHYSICS SERIES</div>
+        <div class="h-title">Lab 8 — Young's Double-Slit Interference</div>
+        <div class="h-sub">PHYS 102 Electricity, Magnetism &amp; Optics — Verify the fringe-spacing relation Δy = λL/d for two-slit interference of coherent light.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card"><div class="info">
+    <strong>How this works:</strong> A laser of wavelength λ illuminates two narrow slits separated by distance d. The light diffracts and interferes on a distant screen at distance L. Bright fringes form at angles where d sin θ = mλ, with fringe spacing Δy ≈ λL/d.
+  </div></div>
+
+  <div class="mission-card">
+    <div class="mission-header">
+      <h3>🎯 Your Mission — Five Steps</h3>
+      <div class="mission-progress" id="missionProgress">0 / 5 complete</div>
+    </div>
+    <ul class="mission-list" id="missionList"></ul>
+    <div class="ms-status info" id="missionStatus">Start with Mission 1: the reference trial with the red HeNe laser.</div>
+    <div class="button-row">
+      <button class="primary" onclick="checkMission()">✓ Check current mission</button>
+      <button class="secondary" onclick="resetMissions()">↻ Reset missions</button>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns: 320px 1fr;">
+    <div class="card">
+      <div class="section-title">Apparatus</div>
+      <div class="control"><label>Wavelength λ <span class="value" id="lamVal">632 nm</span></label>
+        <input type="range" id="lam" min="400" max="700" step="5" value="632"></div>
+      <div class="control"><label>Slit separation d <span class="value" id="dVal">0.20 mm</span></label>
+        <input type="range" id="d" min="0.05" max="0.5" step="0.01" value="0.20"></div>
+      <div class="control"><label>Screen distance L <span class="value" id="LVal">100 cm</span></label>
+        <input type="range" id="L" min="30" max="200" step="5" value="100"></div>
+
+      <div class="readouts" style="margin-top:8px;">
+        <div class="readout"><div class="label">Fringe spacing Δy = λL/d</div><div class="num" id="dy">— mm</div></div>
+        <div class="readout" style="border-left-color:#1a8a4a;"><div class="label">Angle to first max</div><div class="num" id="th1">— °</div></div>
+        <div class="readout" style="border-left-color:#d9544f;"><div class="label">Color</div><div class="num" id="color" style="font-size:13px;">—</div></div>
+      </div>
+    </div>
+    <div class="card"><div class="section-title">🔬 Optical Bench</div>
+      <canvas id="canvas" width="540" height="440"></canvas></div>
+  </div>
+
+  <div class="card"><div class="section-title">📋 Trials</div>
+    <div class="button-row" style="margin-bottom:8px;">
+      <button class="primary" onclick="record()">📝 Record</button>
+      <button class="secondary" onclick="clearTrials()">🗑 Clear</button>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>λ (nm)</th><th>d (mm)</th><th>L (cm)</th><th>Δy (mm)</th><th>λ from data (nm)</th></tr></thead>
+      <tbody id="dataBody"><tr><td colspan="6" style="color:#888; font-style:italic;">No trials yet.</td></tr></tbody>
+    </table>
+  </div>
+
+</div>
+<script>
+// bench_components.js — shared equipment drawing for realistic-bench-style PHYS 102 sims
+// Inject into a sim by inlining (these are functions, not a module — kept browser-compatible)
+
+// ============================================================
+// All functions take a 2D context "ctx" plus position/parameters
+// Used by: Lab 2, 3, 4, 6, 13, 16, 17, 18, 19 (mixed)
+// ============================================================
+
+// Fluke-style yellow digital multimeter
+// reading: string to display on LCD
+// mode: 'V_DC' | 'V_AC' | 'A' | 'OHM' | 'mA'
+// units: string under reading e.g. 'V  DC'
+function drawMultimeter(ctx, x, y, w, h, reading, units, mode = 'V_DC') {
+  // Body
+  const bodyGrad = ctx.createLinearGradient(x, y, x, y+h);
+  bodyGrad.addColorStop(0, '#f5c64a');
+  bodyGrad.addColorStop(1, '#d6a82a');
+  ctx.fillStyle = bodyGrad;
+  ctx.strokeStyle = '#7a5a18'; ctx.lineWidth = 1.5;
+  roundRectPath(ctx, x, y, w, h, 10); ctx.fill(); ctx.stroke();
+
+  // Top label
+  ctx.fillStyle = '#1a2540';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('DIGITAL MULTIMETER', x + w/2, y + 14);
+
+  // LCD
+  const lcdX = x + 14, lcdY = y + 22, lcdW = w - 28, lcdH = 56;
+  const lcdGrad = ctx.createLinearGradient(lcdX, lcdY, lcdX, lcdY+lcdH);
+  lcdGrad.addColorStop(0, '#3a5040');
+  lcdGrad.addColorStop(1, '#5a7058');
+  ctx.fillStyle = lcdGrad;
+  roundRectPath(ctx, lcdX, lcdY, lcdW, lcdH, 4); ctx.fill();
+  ctx.strokeStyle = '#222'; ctx.lineWidth = 1;
+  roundRectPath(ctx, lcdX, lcdY, lcdW, lcdH, 4); ctx.stroke();
+
+  ctx.fillStyle = '#d6f0c8';
+  ctx.font = 'bold 26px Courier New, monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText(reading, lcdX + lcdW - 10, lcdY + 38);
+  ctx.font = 'bold 10px Courier New, monospace';
+  ctx.fillText(units, lcdX + lcdW - 10, lcdY + 52);
+  ctx.fillStyle = 'rgba(214,240,200,0.7)';
+  ctx.font = '9px Courier New, monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('AUTO', lcdX + 6, lcdY + 14);
+
+  // Selector dial
+  const dialCx = x + w/2;
+  const dialCy = y + h - 70;
+  const dialR = 32;
+  ctx.fillStyle = '#2a2a2e';
+  ctx.beginPath(); ctx.arc(dialCx, dialCy, dialR, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#1a1a1c'; ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Determine selected angle from mode
+  const modeAng = { V_DC: -Math.PI/2, V_AC: -Math.PI/4, A: 0, OHM: Math.PI/4, OFF: Math.PI/2, mA: 3*Math.PI/4, mV: Math.PI, Hz: -3*Math.PI/4 };
+  const selAng = modeAng[mode] || -Math.PI/2;
+  ctx.save();
+  ctx.translate(dialCx, dialCy);
+  ctx.rotate(selAng + Math.PI/2);
+  ctx.fillStyle = '#f0c040';
+  ctx.beginPath();
+  ctx.moveTo(0, -4);
+  ctx.lineTo(4, 4);
+  ctx.lineTo(0, -dialR + 6);
+  ctx.lineTo(-4, 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Dial labels
+  const labels = [
+    {a: -Math.PI/2, t:'V⎓', selKey:'V_DC'},
+    {a: -Math.PI/4, t:'V~', selKey:'V_AC'},
+    {a: 0, t:'A', selKey:'A'},
+    {a: Math.PI/4, t:'Ω', selKey:'OHM'},
+    {a: Math.PI/2, t:'OFF', selKey:'OFF'},
+    {a: 3*Math.PI/4, t:'mA', selKey:'mA'},
+    {a: Math.PI, t:'mV', selKey:'mV'},
+    {a: -3*Math.PI/4, t:'Hz', selKey:'Hz'}
+  ];
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  labels.forEach(l => {
+    const lx = dialCx + Math.cos(l.a)*(dialR+10);
+    const ly = dialCy + Math.sin(l.a)*(dialR+10);
+    if (l.selKey === mode) {
+      ctx.fillStyle = '#7a1010';
+      ctx.font = 'bold 10px sans-serif';
+    } else {
+      ctx.fillStyle = '#1a2540';
+      ctx.font = 'bold 9px sans-serif';
+    }
+    ctx.fillText(l.t, lx, ly);
+  });
+  ctx.textBaseline = 'alphabetic';
+
+  // Test lead jacks
+  const jackY = y + h - 14;
+  ctx.fillStyle = '#1a1a1c';
+  ctx.beginPath(); ctx.arc(x + 30, jackY, 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '8px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('COM', x + 30, jackY + 14);
+  ctx.fillStyle = '#7a1010';
+  ctx.beginPath(); ctx.arc(x + w - 30, jackY, 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.fillText('V Ω', x + w - 30, jackY + 14);
+
+  return { redX: x + w - 30, redY: jackY, blackX: x + 30, blackY: jackY };
+}
+
+// Battery — rectangular block with terminals
+function drawBattery(ctx, cx, cy, voltage, label = 'BATTERY') {
+  ctx.fillStyle = '#3a55a0';
+  ctx.fillRect(cx - 22, cy - 25, 44, 50);
+  ctx.strokeStyle = '#1a2540'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(cx - 22, cy - 25, 44, 50);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(voltage.toFixed(1)+' V', cx, cy - 5);
+  ctx.font = '9px sans-serif';
+  ctx.fillText(label, cx, cy + 14);
+  ctx.fillStyle = '#c0c0c0';
+  ctx.fillRect(cx - 12, cy - 32, 6, 7);
+  ctx.fillRect(cx + 6, cy - 32, 6, 7);
+  ctx.fillStyle = '#1a2540';
+  ctx.font = 'bold 9px sans-serif';
+  ctx.fillText('+', cx - 9, cy - 25);
+  ctx.fillText('−', cx + 9, cy - 25);
+  return { plusX: cx - 9, plusY: cy - 32, minusX: cx + 9, minusY: cy - 32 };
+}
+
+// Resistor — beige cylinder with color bands
+function drawResistor(ctx, cx, cy, horizontal = true) {
+  const w = 50, h = 20;
+  const x = cx - w/2, y = cy - h/2;
+  // Body
+  ctx.fillStyle = '#e8d8b8';
+  ctx.strokeStyle = '#5a4a20'; ctx.lineWidth = 1.5;
+  if (horizontal) {
+    roundRectPath(ctx, x, y, w, h, 8); ctx.fill(); ctx.stroke();
+    const bands = ['#7a4a20', '#cc4040', '#3a5db0', '#d0c060'];
+    bands.forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(x + 7 + i*9, y, 4, h);
+    });
+    ctx.strokeStyle = '#a8a8a8'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x - 5, cy); ctx.lineTo(x, cy);
+    ctx.moveTo(x + w, cy); ctx.lineTo(x + w + 5, cy);
+    ctx.stroke();
+    return { leftX: x - 5, leftY: cy, rightX: x + w + 5, rightY: cy };
+  } else {
+    // vertical
+    roundRectPath(ctx, cx - h/2, cy - w/2, h, w, 8); ctx.fill(); ctx.stroke();
+    const bands = ['#7a4a20', '#cc4040', '#3a5db0', '#d0c060'];
+    bands.forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(cx - h/2, cy - w/2 + 7 + i*9, h, 4);
+    });
+    ctx.strokeStyle = '#a8a8a8'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - w/2 - 5); ctx.lineTo(cx, cy - w/2);
+    ctx.moveTo(cx, cy + w/2); ctx.lineTo(cx, cy + w/2 + 5);
+    ctx.stroke();
+    return { topX: cx, topY: cy - w/2 - 5, botX: cx, botY: cy + w/2 + 5 };
+  }
+}
+
+// Capacitor (electrolytic, polarized)
+function drawCapacitor(ctx, cx, cy, fillRatio = 0) {
+  ctx.fillStyle = '#5a8aa8';
+  ctx.fillRect(cx - 18, cy - 20, 36, 40);
+  ctx.strokeStyle = '#1a2540'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(cx - 18, cy - 20, 36, 40);
+  ctx.fillStyle = '#7aaad0';
+  ctx.fillRect(cx - 18, cy - 20, 36, 4);
+  ctx.strokeStyle = '#3a4050'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx - 6, cy - 18); ctx.lineTo(cx + 6, cy - 12);
+  ctx.moveTo(cx + 6, cy - 18); ctx.lineTo(cx - 6, cy - 12);
+  ctx.stroke();
+  ctx.fillStyle = '#d0d0d8';
+  ctx.fillRect(cx + 12, cy - 16, 4, 30);
+  ctx.fillStyle = '#1a2540';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('−', cx + 14, cy);
+  ctx.fillStyle = '#fff';
+  ctx.fillText('+', cx - 12, cy);
+  ctx.strokeStyle = '#a8a8a8'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 24); ctx.lineTo(cx, cy - 20);
+  ctx.moveTo(cx, cy + 20); ctx.lineTo(cx, cy + 24);
+  ctx.stroke();
+  if (fillRatio > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(cx - 16, cy - 18, 30, 36);
+    ctx.clip();
+    ctx.fillStyle = `rgba(217, 84, 79, ${0.6 + 0.4*fillRatio})`;
+    const n = Math.round(8*fillRatio);
+    for (let i = 0; i < n; i++) {
+      const px = cx - 13 + (i%4)*7;
+      const py = cy - 16 + Math.floor(i/4)*5;
+      ctx.beginPath(); ctx.arc(px, py, 1.8, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle = `rgba(50, 90, 176, ${0.6 + 0.4*fillRatio})`;
+    for (let i = 0; i < n; i++) {
+      const px = cx - 13 + (i%4)*7;
+      const py = cy + 12 - Math.floor(i/4)*5;
+      ctx.beginPath(); ctx.arc(px, py, 1.8, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  return { topX: cx, topY: cy - 24, botX: cx, botY: cy + 24 };
+}
+
+// AC source — circle with sine wave
+function drawACSource(ctx, cx, cy, label = 'AC') {
+  ctx.fillStyle = '#fff';
+  ctx.strokeStyle = '#3a4a6a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#2a5db0'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 0; i < 18; i++) {
+    const px = cx - 10 + i, py = cy + Math.sin(i/3)*4;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.fillStyle = '#2a5db0';
+  ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(label, cx, cy + 30);
+  return { topY: cy - 18, botY: cy + 18, x: cx };
+}
+
+// Two-position toggle switch with three terminals
+// switchPos: 'open' | 'left' | 'right'
+function drawTwoPosSwitch(ctx, cx, cy, switchPos, leftLabel = '1', rightLabel = '2') {
+  ctx.fillStyle = '#d8d8e0';
+  ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 1.5;
+  ctx.fillRect(cx - 38, cy - 4, 76, 24);
+  ctx.strokeRect(cx - 38, cy - 4, 76, 24);
+  const leftX = cx - 30, leftY = cy - 12;
+  const rightX = cx + 30, rightY = cy - 12;
+  const poleX = cx, poleY = cy + 12;
+  [[leftX, leftY, '#2a5db0'], [rightX, rightY, '#d9544f'], [poleX, poleY, '#1a2540']].forEach(([px, py, col]) => {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#1a2540'; ctx.lineWidth = 1; ctx.stroke();
+  });
+  let tipX, tipY;
+  if (switchPos === 'left') { tipX = leftX; tipY = leftY; }
+  else if (switchPos === 'right') { tipX = rightX; tipY = rightY; }
+  else { tipX = cx; tipY = cy - 16; }
+  ctx.strokeStyle = '#3a4050'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(poleX, poleY); ctx.lineTo(tipX, tipY); ctx.stroke();
+  ctx.lineCap = 'butt';
+  ctx.fillStyle = '#3a4050';
+  ctx.beginPath(); ctx.arc(tipX, tipY, 3, 0, Math.PI*2); ctx.fill();
+  // Terminal labels
+  ctx.fillStyle = '#2a5db0'; ctx.font = '8px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText(leftLabel, leftX - 5, leftY + 3);
+  ctx.fillStyle = '#d9544f'; ctx.textAlign = 'left';
+  ctx.fillText(rightLabel, rightX + 5, rightY + 3);
+  return { leftX, leftY, rightX, rightY, poleX, poleY };
+}
+
+// Single-pole single-throw push button switch
+function drawSPSTSwitch(ctx, cx, cy, closed) {
+  ctx.fillStyle = '#d8d8e0';
+  ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 1.5;
+  ctx.fillRect(cx - 25, cy - 4, 50, 16);
+  ctx.strokeRect(cx - 25, cy - 4, 50, 16);
+  // Two terminals
+  ctx.fillStyle = '#1a2540';
+  ctx.beginPath(); ctx.arc(cx - 18, cy + 4, 3, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + 18, cy + 4, 3, 0, Math.PI*2); ctx.fill();
+  // Lever
+  ctx.strokeStyle = '#3a4050'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - 18, cy + 4);
+  if (closed) ctx.lineTo(cx + 18, cy + 4);
+  else ctx.lineTo(cx + 14, cy - 12);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+  return { leftX: cx - 18, leftY: cy + 4, rightX: cx + 18, rightY: cy + 4 };
+}
+
+// Alligator clip — small jaw-shaped clip
+function drawAlligatorClip(ctx, cx, cy, color, side = 'top') {
+  ctx.fillStyle = color;
+  ctx.strokeStyle = '#1a2540';
+  ctx.lineWidth = 1;
+  if (side === 'top') {
+    ctx.fillRect(cx - 8, cy - 6, 16, 6);
+    ctx.strokeRect(cx - 8, cy - 6, 16, 6);
+    ctx.beginPath();
+    for (let i = 0; i < 9; i++) {
+      const px = cx - 8 + i*2;
+      const py = cy + (i%2 === 0 ? 0 : 3);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  } else {
+    ctx.fillRect(cx - 8, cy, 16, 6);
+    ctx.strokeRect(cx - 8, cy, 16, 6);
+    ctx.beginPath();
+    for (let i = 0; i < 9; i++) {
+      const px = cx - 8 + i*2;
+      const py = cy - (i%2 === 0 ? 0 : 3);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+}
+
+// Galvanometer — analog needle gauge
+// reading: number; max: range full-scale; label: short text inside dial
+function drawGalvanometer(ctx, cx, cy, reading, max, label = 'G') {
+  const r = 30;
+  ctx.fillStyle = '#fff';
+  ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  // Tick marks across the top
+  ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 1;
+  for (let i = -5; i <= 5; i++) {
+    const ang = -Math.PI/2 + i * Math.PI/12;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(ang)*(r-3), cy + Math.sin(ang)*(r-3));
+    ctx.lineTo(cx + Math.cos(ang)*(r-7), cy + Math.sin(ang)*(r-7));
+    ctx.stroke();
+  }
+  // Center "0"
+  ctx.fillStyle = '#1a2540';
+  ctx.font = '8px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('0', cx, cy - r + 14);
+  ctx.font = 'bold 10px sans-serif';
+  ctx.fillText(label, cx, cy + 6);
+  // Needle
+  const ratio = max > 0 ? reading/max : 0;
+  const ang = Math.max(-1.2, Math.min(1.2, ratio*1.2));
+  ctx.strokeStyle = '#d9544f'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + r - 12);
+  ctx.lineTo(cx + Math.sin(ang)*(r-10), cy + r - 12 - Math.cos(ang)*(r-2));
+  ctx.stroke();
+  ctx.fillStyle = '#3a4050';
+  ctx.beginPath(); ctx.arc(cx, cy + r - 12, 3, 0, Math.PI*2); ctx.fill();
+}
+
+// Coil viewed side-on (multiple ellipses)
+function drawCoil(ctx, cx, cy, w, h, turns = 8, color = '#7a4a20') {
+  ctx.strokeStyle = color; ctx.lineWidth = 2;
+  for (let i = -Math.floor(turns/2); i <= Math.floor(turns/2); i++) {
+    ctx.beginPath();
+    ctx.ellipse(cx + i*4, cy, w, h, 0, 0, Math.PI*2);
+    ctx.stroke();
+  }
+}
+
+// Bar magnet
+function drawBarMagnet(ctx, cx, cy, w, h, leftIsNorth) {
+  if (leftIsNorth) {
+    ctx.fillStyle = '#d9544f';
+    ctx.fillRect(cx - w/2, cy - h/2, w/2, h);
+    ctx.fillStyle = '#3a55a0';
+    ctx.fillRect(cx, cy - h/2, w/2, h);
+  } else {
+    ctx.fillStyle = '#3a55a0';
+    ctx.fillRect(cx - w/2, cy - h/2, w/2, h);
+    ctx.fillStyle = '#d9544f';
+    ctx.fillRect(cx, cy - h/2, w/2, h);
+  }
+  ctx.strokeStyle = '#1a2540'; ctx.lineWidth = 1;
+  ctx.strokeRect(cx - w/2, cy - h/2, w, h);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(leftIsNorth ? 'N' : 'S', cx - w/4, cy);
+  ctx.fillText(leftIsNorth ? 'S' : 'N', cx + w/4, cy);
+  ctx.textBaseline = 'alphabetic';
+}
+
+// Optical bench rail (horizontal scale with mounting holes)
+function drawOpticalBench(ctx, x, y, w, h) {
+  // Aluminum rail look
+  const grad = ctx.createLinearGradient(x, y, x, y+h);
+  grad.addColorStop(0, '#c0c4cc');
+  grad.addColorStop(0.5, '#90949c');
+  grad.addColorStop(1, '#787c84');
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = '#5a6068'; ctx.lineWidth = 1;
+  ctx.strokeRect(x, y, w, h);
+  // Cm scale on top
+  ctx.fillStyle = '#3a4050';
+  ctx.font = '8px sans-serif'; ctx.textAlign = 'center';
+  for (let i = 0; i <= 100; i += 10) {
+    const px = x + (i/100) * w;
+    ctx.beginPath();
+    ctx.moveTo(px, y); ctx.lineTo(px, y+5);
+    ctx.strokeStyle = '#3a4050';
+    ctx.stroke();
+    ctx.fillText(i, px, y - 2);
+  }
+  // mounting holes along bottom
+  ctx.fillStyle = '#2a3038';
+  for (let i = 0; i < w; i += 20) {
+    ctx.beginPath();
+    ctx.arc(x + i + 10, y + h - 4, 1.5, 0, Math.PI*2);
+    ctx.fill();
+  }
+}
+
+// Component holder/mount on optical bench (post + base)
+function drawOpticalMount(ctx, cx, baseY, height) {
+  // Black mounting post
+  ctx.fillStyle = '#2a2a30';
+  ctx.fillRect(cx - 3, baseY - height, 6, height);
+  // Base
+  ctx.fillStyle = '#1a1a20';
+  ctx.fillRect(cx - 12, baseY - 4, 24, 4);
+  ctx.strokeStyle = '#0a0a10';
+  ctx.strokeRect(cx - 12, baseY - 4, 24, 4);
+  // Knob
+  ctx.fillStyle = '#5a5a60';
+  ctx.beginPath(); ctx.arc(cx + 8, baseY - 2, 3, 0, Math.PI*2); ctx.fill();
+}
+
+// Light source (laser pointer / lamp)
+function drawLightSource(ctx, cx, cy, type = 'laser', color = '#d9544f') {
+  if (type === 'laser') {
+    // Body — black cylinder with red end
+    ctx.fillStyle = '#2a2a30';
+    ctx.fillRect(cx - 25, cy - 8, 40, 16);
+    ctx.strokeStyle = '#0a0a10'; ctx.lineWidth = 1;
+    ctx.strokeRect(cx - 25, cy - 8, 40, 16);
+    ctx.fillStyle = color;
+    ctx.fillRect(cx + 12, cy - 6, 6, 12);
+    ctx.strokeRect(cx + 12, cy - 6, 6, 12);
+    // Vent fins
+    for (let i = 0; i < 4; i++) {
+      ctx.strokeStyle = '#0a0a10';
+      ctx.beginPath();
+      ctx.moveTo(cx - 22 + i*5, cy - 8);
+      ctx.lineTo(cx - 22 + i*5, cy + 8);
+      ctx.stroke();
+    }
+    return { exitX: cx + 18, exitY: cy };
+  } else {
+    // Lamp — bulb
+    ctx.fillStyle = '#fff8e1';
+    ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    // base
+    ctx.fillStyle = '#888';
+    ctx.fillRect(cx - 8, cy + 10, 16, 6);
+    // glow
+    const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, 14);
+    glow.addColorStop(0, 'rgba(255,240,180,0.8)');
+    glow.addColorStop(1, 'rgba(255,240,180,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI*2); ctx.fill();
+    return { exitX: cx + 14, exitY: cy };
+  }
+}
+
+// Lens drawn on optical bench
+function drawLens(ctx, cx, baseY, focalSign = 1, glassH = 80) {
+  // Glass body
+  ctx.fillStyle = 'rgba(140, 200, 230, 0.5)';
+  ctx.strokeStyle = '#3a6a8a'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  if (focalSign > 0) {
+    // Converging: biconvex
+    ctx.moveTo(cx, baseY - glassH);
+    ctx.bezierCurveTo(cx + 12, baseY - glassH*0.7, cx + 12, baseY - glassH*0.3, cx, baseY);
+    ctx.bezierCurveTo(cx - 12, baseY - glassH*0.3, cx - 12, baseY - glassH*0.7, cx, baseY - glassH);
+  } else {
+    // Diverging: biconcave
+    ctx.moveTo(cx - 6, baseY - glassH);
+    ctx.lineTo(cx + 6, baseY - glassH);
+    ctx.bezierCurveTo(cx + 1, baseY - glassH*0.7, cx + 1, baseY - glassH*0.3, cx + 6, baseY);
+    ctx.lineTo(cx - 6, baseY);
+    ctx.bezierCurveTo(cx - 1, baseY - glassH*0.3, cx - 1, baseY - glassH*0.7, cx - 6, baseY - glassH);
+  }
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+}
+
+// Mirror (concave / convex / plane)
+function drawMirror(ctx, cx, baseY, height, type = 'concave') {
+  ctx.strokeStyle = '#3a4050';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  if (type === 'concave') {
+    ctx.arc(cx + 30, baseY - height/2, 70, Math.PI - 0.45, Math.PI + 0.45);
+  } else if (type === 'convex') {
+    ctx.arc(cx - 30, baseY - height/2, 70, -0.45, 0.45);
+  } else {
+    ctx.moveTo(cx, baseY - height); ctx.lineTo(cx, baseY);
+  }
+  ctx.stroke();
+  // Hatching behind to show "mirror back"
+  ctx.strokeStyle = '#888';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 8; i++) {
+    const yy = baseY - 8 - i*((height-16)/8);
+    if (type === 'convex') {
+      ctx.beginPath();
+      ctx.moveTo(cx + 4, yy); ctx.lineTo(cx + 12, yy - 5);
+      ctx.stroke();
+    } else if (type === 'concave') {
+      ctx.beginPath();
+      ctx.moveTo(cx - 4, yy); ctx.lineTo(cx - 12, yy - 5);
+      ctx.stroke();
+    }
+  }
+}
+
+// Wood/metal bench background
+function drawBenchTop(ctx, x, y, w, h) {
+  const grad = ctx.createLinearGradient(x, y, x, y+h);
+  grad.addColorStop(0, '#e8e0d0');
+  grad.addColorStop(1, '#d8d0c0');
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, y, w, h);
+}
+
+// Breadboard / circuit panel background
+function drawBoard(ctx, x, y, w, h) {
+  ctx.fillStyle = '#f0f0e8';
+  ctx.strokeStyle = '#a09a8a'; ctx.lineWidth = 1;
+  roundRectPath(ctx, x, y, w, h, 6); ctx.fill(); ctx.stroke();
+}
+
+// Wire helpers
+function wirePath(ctx, points, color = '#1a1a20', lw = 2) {
+  ctx.strokeStyle = color; ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+  ctx.stroke();
+}
+
+// Animated current dots flowing around a path
+function drawCurrentDots(ctx, path, phase, numDots = 6, color = '#f0b800') {
+  const segLens = [];
+  let total = 0;
+  for (let i = 0; i < path.length-1; i++) {
+    const dx = path[i+1][0] - path[i][0], dy = path[i+1][1] - path[i][1];
+    const L = Math.hypot(dx, dy);
+    segLens.push(L); total += L;
+  }
+  for (let d = 0; d < numDots; d++) {
+    const fraction = ((phase + d/numDots) % 1) * total;
+    let acc = 0;
+    for (let i = 0; i < path.length-1; i++) {
+      if (acc + segLens[i] >= fraction) {
+        const f = (fraction - acc) / segLens[i];
+        const x = path[i][0] + (path[i+1][0]-path[i][0])*f;
+        const y = path[i][1] + (path[i+1][1]-path[i][1])*f;
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = `${color}66`;
+        ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI*2); ctx.stroke();
+        break;
+      }
+      acc += segLens[i];
+    }
+  }
+}
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let trials = [];
+
+function wavelengthToColor(nm) {
+  if (nm < 440) return '#7044cc';
+  if (nm < 490) return '#3060d0';
+  if (nm < 510) return '#30c0c0';
+  if (nm < 580) return '#60d040';
+  if (nm < 645) return '#f0d040';
+  return '#e04030';
+}
+
+function compute() {
+  const lam = (+document.getElementById('lam').value)*1e-9;
+  const d = (+document.getElementById('d').value)*1e-3;
+  const L = (+document.getElementById('L').value)*1e-2;
+  const dy = lam*L/d;
+  const th1 = Math.asin(lam/d)*180/Math.PI;
+  return { lam, d, L, dy, th1 };
+}
+
+function update() {
+  const c = compute();
+  document.getElementById('lamVal').textContent = (c.lam*1e9).toFixed(0)+' nm';
+  document.getElementById('dVal').textContent = (c.d*1000).toFixed(2)+' mm';
+  document.getElementById('LVal').textContent = (c.L*100).toFixed(0)+' cm';
+  document.getElementById('dy').textContent = (c.dy*1000).toFixed(3)+' mm';
+  document.getElementById('th1').textContent = c.th1.toFixed(3)+'°';
+  const nm = c.lam*1e9;
+  let col = '';
+  if (nm < 440) col = 'Violet';
+  else if (nm < 490) col = 'Blue';
+  else if (nm < 510) col = 'Cyan';
+  else if (nm < 580) col = 'Green';
+  else if (nm < 645) col = 'Yellow';
+  else col = 'Red';
+  document.getElementById('color').textContent = col;
+}
+
+function record() {
+  const c = compute();
+  // Add small noise to fringe spacing → recompute λ
+  const dyNoise = c.dy * (1 + (Math.random()-0.5)*0.02);
+  const lamFromData = c.d*dyNoise/c.L;
+  trials.push({lam: c.lam*1e9, d: c.d*1000, L: c.L*100, dy: dyNoise*1000, lamData: lamFromData*1e9});
+  renderTrials();
+}
+function clearTrials() { trials = []; renderTrials(); }
+function renderTrials() {
+  const tb = document.getElementById('dataBody');
+  if (trials.length === 0) { tb.innerHTML = '<tr><td colspan="6" style="color:#888; font-style:italic;">No trials yet.</td></tr>'; return; }
+  tb.innerHTML = trials.map((t,i) =>
+    `<tr><td>${i+1}</td><td>${t.lam.toFixed(0)}</td><td>${t.d.toFixed(2)}</td><td>${t.L.toFixed(0)}</td><td>${t.dy.toFixed(3)}</td><td>${t.lamData.toFixed(0)}</td></tr>`
+  ).join('');
+}
+
+function draw() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#0a0a0a';
+  ctx.fillRect(0, 0, W, H);
+  const c = compute();
+
+  // Optical bench rail
+  drawOpticalBench(ctx, 30, H - 50, W - 60, 30);
+
+  const axisY = H/2 + 20;
+  // Laser at x=70
+  const laserX = 70;
+  drawOpticalMount(ctx, laserX, axisY + 70, 70);
+  ctx.save();
+  ctx.translate(laserX, axisY);
+  drawLightSource(ctx, 0, 0, 'laser', wavelengthToColor(c.lam*1e9));
+  ctx.restore();
+
+  // Slit barrier at x = 200
+  const slitX = 200;
+  drawOpticalMount(ctx, slitX, axisY + 70, 70);
+  // Black card with two narrow slits
+  ctx.fillStyle = '#3a3a3a';
+  ctx.fillRect(slitX - 4, axisY - 60, 8, 120);
+  ctx.strokeStyle = '#222';
+  ctx.strokeRect(slitX - 4, axisY - 60, 8, 120);
+  // Two slits — small gaps in the card
+  const slitSep = Math.min(40, c.d*1000*30); // exaggerated for view
+  ctx.fillStyle = wavelengthToColor(c.lam*1e9);
+  ctx.fillRect(slitX - 4, axisY - slitSep/2 - 1, 8, 2);
+  ctx.fillRect(slitX - 4, axisY + slitSep/2 - 1, 8, 2);
+
+  // Screen at x = W - 70
+  const scrX = W - 70;
+  drawOpticalMount(ctx, scrX, axisY + 70, 70);
+  ctx.fillStyle = '#fafafa';
+  ctx.fillRect(scrX - 4, axisY - 80, 8, 160);
+  ctx.strokeStyle = '#888'; ctx.strokeRect(scrX - 4, axisY - 80, 8, 160);
+
+  // Beam from laser to slits
+  ctx.strokeStyle = wavelengthToColor(c.lam*1e9); ctx.lineWidth = 3;
+  ctx.shadowColor = wavelengthToColor(c.lam*1e9); ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(laserX + 18, axisY); ctx.lineTo(slitX, axisY);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Diffracted beams from each slit
+  ctx.lineWidth = 1; ctx.strokeStyle = wavelengthToColor(c.lam*1e9) + '60';
+  for (let s = 0; s < 2; s++) {
+    const sy = axisY + (s === 0 ? -slitSep/2 : slitSep/2);
+    for (let m = -3; m <= 3; m++) {
+      const ang = Math.asin(m*c.lam/c.d);
+      ctx.beginPath();
+      ctx.moveTo(slitX, sy);
+      ctx.lineTo(scrX, sy + (scrX - slitX)*Math.tan(ang));
+      ctx.stroke();
+    }
+  }
+
+  // Interference pattern on screen
+  drawFringes(scrX, axisY, c);
+
+  // Distance label
+  ctx.fillStyle = '#7ad0e8'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('L = '+(c.L*100).toFixed(0)+' cm', (slitX + scrX)/2, axisY + 50);
+
+  // Title
+  ctx.fillStyle = '#7ad0e8'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('Laser → double slit → screen, interference fringes Δy = λL/d', 12, 22);
+}
+
+function drawFringes(scrX, axisY, c) {
+  // Project intensity pattern onto the screen
+  const yMin = -80, yMax = 80;
+  // Calculate intensity at each y on screen
+  // I(θ) ∝ cos²(πd sin θ/λ); θ = atan(y/L)
+  const baseColor = wavelengthToColor(c.lam*1e9);
+  for (let y = yMin; y < yMax; y += 0.5) {
+    const yMet = y * 0.001; // meters (using 1mm = 1px arbitrary scale)
+    // Use real geometry
+    const yReal = y/(yMax-yMin) * 0.05; // span 5cm of screen
+    const sinT = yReal/c.L;
+    const phase = Math.PI*c.d*sinT/c.lam;
+    const I = Math.pow(Math.cos(phase), 2);
+    if (I < 0.05) continue;
+    ctx.fillStyle = baseColor + Math.floor(I*255).toString(16).padStart(2,'0');
+    ctx.fillRect(scrX - 4, axisY + y, 8, 0.6);
+  }
+  // Centerline guide
+  ctx.strokeStyle = 'rgba(122,208,232,0.4)'; ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(scrX + 6, axisY); ctx.lineTo(scrX + 30, axisY); ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+
+// ============================================================
+// PHYSILAB EXTENSIONS — Lab 8 (added by build_simulator.py)
+// trials already declared above
+// ============================================================
+
+const missions = [
+  { id:1, title:"Mission 1: Trial 1 — λ = 632 nm (red), d = 0.20 mm, L = 100 cm",
+    check: () => +document.getElementById('lam').value === 632
+              && Math.abs(+document.getElementById('d').value - 0.20) < 0.005
+              && +document.getElementById('L').value === 100
+              && trials.some(t => t.lam === 632 && Math.abs(t.d - 0.20) < 0.005 && t.L === 100),
+    hint: "Set λ = 632 nm, d = 0.20 mm, L = 100 cm. Record. Expect Δy ≈ 3.16 mm." },
+  { id:2, title:"Mission 2: Trial 2 — d HALVED to 0.10 mm",
+    check: () => +document.getElementById('lam').value === 632
+              && Math.abs(+document.getElementById('d').value - 0.10) < 0.005
+              && +document.getElementById('L').value === 100
+              && trials.some(t => t.lam === 632 && Math.abs(t.d - 0.10) < 0.005 && t.L === 100),
+    hint: "Keep λ = 632 nm and L = 100 cm. Set d = 0.10 mm. Record. Expect Δy ≈ 6.32 mm." },
+  { id:3, title:"Mission 3: Trial 3 — L DOUBLED to 200 cm",
+    check: () => +document.getElementById('lam').value === 632
+              && Math.abs(+document.getElementById('d').value - 0.20) < 0.005
+              && +document.getElementById('L').value === 200
+              && trials.some(t => t.lam === 632 && Math.abs(t.d - 0.20) < 0.005 && t.L === 200),
+    hint: "Reset d to 0.20 mm. Set L = 200 cm. Record. Expect Δy ≈ 6.32 mm." },
+  { id:4, title:"Mission 4: Trial 4 — GREEN laser, λ = 532 nm",
+    check: () => +document.getElementById('lam').value === 530
+              && Math.abs(+document.getElementById('d').value - 0.20) < 0.005
+              && +document.getElementById('L').value === 100
+              && trials.some(t => Math.abs(t.lam - 530) < 5 && Math.abs(t.d - 0.20) < 0.005 && t.L === 100),
+    hint: "Reset L to 100 cm. Set λ = 530 nm (closest to 532 on the slider). Record. Expect Δy ≈ 2.65 mm." },
+  { id:5, title:"Mission 5: Trial 5 — BLUE laser, λ = 470 nm",
+    check: () => +document.getElementById('lam').value === 470
+              && Math.abs(+document.getElementById('d').value - 0.20) < 0.005
+              && +document.getElementById('L').value === 100
+              && trials.some(t => t.lam === 470 && Math.abs(t.d - 0.20) < 0.005 && t.L === 100),
+    hint: "Set λ = 470 nm (blue). Record. Expect Δy ≈ 2.35 mm." },
+];
+
+let currentMission = 0;
+let missionDone = missions.map(()=>false);
+
+function renderMissions() {
+  const ul = document.getElementById('missionList');
+  let html = '';
+  missions.forEach((m, i) => {
+    const cls = missionDone[i] ? 'done' : (i === currentMission ? 'active' : '');
+    html += `<li class="${cls}"><span class="mn-num">${i+1}.</span><span>${m.title}</span></li>`;
+  });
+  ul.innerHTML = html;
+  document.getElementById('missionProgress').textContent =
+    `${missionDone.filter(x=>x).length} / ${missions.length} complete`;
+}
+
+function checkMission() {
+  const status = document.getElementById('missionStatus');
+  status.className = 'ms-status';
+  if (currentMission >= missions.length) {
+    status.classList.add('ok');
+    status.textContent = '✨ All missions complete!';
+    return;
+  }
+  const m = missions[currentMission];
+  if (m.check()) {
+    missionDone[currentMission] = true;
+    currentMission++;
+    if (currentMission >= missions.length) {
+      status.classList.add('ok');
+      status.textContent = '✨ All 5 missions complete — you are ready for the analysis questions!';
+    } else {
+      status.classList.add('ok');
+      const nextM = missions[currentMission];
+      status.textContent = `✓ Mission ${m.id} complete! Next: ${nextM.title}`;
+    }
+  } else {
+    status.classList.add('bad');
+    status.textContent = '✗ Not yet. ' + m.hint;
+  }
+  renderMissions();
+}
+
+function resetMissions() {
+  currentMission = 0;
+  missionDone = missions.map(()=>false);
+  document.getElementById('missionStatus').className = 'ms-status info';
+  document.getElementById('missionStatus').textContent = 'Start with Mission 1: the reference trial with the red HeNe laser.';
+  renderMissions();
+}
+
+['lam','d','L'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', update);
+  el.addEventListener('change', update);
+});
+
+renderMissions();
+update();
+function loop() { draw(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script></body></html>

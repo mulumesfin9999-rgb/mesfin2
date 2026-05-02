@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reflection & Refraction — PHYS 102</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0; padding: 16px; background: #f4f6fa; color: #1a2540; }
+  h1 { margin: 0 0 4px 0; font-size: 22px; color: #1a3a7a; }
+  .subtitle { color: #5a6a85; font-size: 14px; margin-bottom: 16px; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .card { background: white; border-radius: 10px; padding: 16px; margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .grid { display: grid; gap: 16px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr !important; } }
+  .section-title { font-size: 16px; font-weight: 700; color: #1a3a7a;
+    margin-bottom: 8px; padding-bottom: 6px; border-bottom: 2px solid #d9e2f3; }
+  .info { background: #fff8e1; border-left: 3px solid #f0b800;
+    padding: 10px 12px; border-radius: 6px; font-size: 13px;
+    margin-bottom: 12px; color: #5a4a00; }
+  .help { background: #f0f7ff; border-left: 3px solid #2a5db0;
+    padding: 10px 12px; border-radius: 6px; font-size: 13px;
+    margin: 12px 0; color: #1a3a7a; }
+  .controls { display: grid; gap: 12px; margin-bottom: 12px; }
+  .control { display: flex; flex-direction: column; }
+  .control label { font-size: 13px; font-weight: 600; color: #1a3a7a;
+    margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .control .value { font-family: monospace; color: #2a5db0; font-weight: 700; }
+  input[type="range"] { width: 100%; accent-color: #2a5db0; }
+  select { padding: 6px 8px; border-radius: 6px; border: 1px solid #d8dde8;
+    font-size: 13px; width: 100%; }
+  button { padding: 8px 16px; border: none; border-radius: 6px;
+    font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  button.primary { background: #2a5db0; color: white; }
+  button.primary:hover { background: #1a4590; }
+  button.secondary { background: #e0e6f0; color: #1a3a7a; }
+  button.secondary:hover { background: #c8d2e4; }
+  button.danger { background: #d9544f; color: white; }
+  button.danger:hover { background: #b53a35; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .button-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  canvas { width: 100%; height: auto; border: 1px solid #d8dde8;
+    border-radius: 6px; background: white; display: block; }
+  .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px; margin-top: 12px; }
+  .readout { background: #f4f6fa; padding: 8px 10px; border-radius: 6px;
+    border-left: 3px solid #2a5db0; }
+  .readout .label { font-size: 11px; color: #5a6a85;
+    text-transform: uppercase; letter-spacing: 0.5px; }
+  .readout .num { font-family: monospace; font-size: 16px; font-weight: 700; color: #1a2540; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th, td { padding: 6px 8px; border: 1px solid #d8dde8;
+    text-align: center; font-family: monospace; }
+  th { background: #d9e2f3; color: #1a3a7a; font-weight: 700; }
+  tr:nth-child(even) td { background: #f8fafd; }
+  .stats-box { background: #e8f4ff; border: 1px solid #b8daf0;
+    border-radius: 6px; padding: 12px; margin-top: 12px; }
+
+  /* PhysiLab header band */
+  .header { background: linear-gradient(135deg, #14306b 0%, #1f4ea8 100%);
+    color: white; padding: 18px 24px; border-radius: 14px;
+    margin-bottom: 16px; box-shadow: 0 2px 8px rgba(20,48,107,0.25);
+    border-bottom: 4px solid #d97706; }
+  .header-row { display: flex; align-items: center; gap: 14px; }
+  .logo-box { width: 52px; height: 52px;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; }
+  .h-tag { font-size: 11px; letter-spacing: 1.6px; opacity: 0.85;
+    font-weight: 600; color: #bcd0f0; }
+  .h-title { margin: 2px 0 0 0; color: white; font-size: 22px;
+    font-weight: 700; letter-spacing: -0.3px; }
+  .h-sub { margin-top: 4px; opacity: 0.88; font-size: 13px;
+    color: white; max-width: 720px; }
+
+  /* Mission panel */
+  .mission-card { background: white; border-radius: 10px; padding: 16px;
+    margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border-left: 4px solid #d97706; }
+  .mission-header { display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 10px; }
+  .mission-header h3 { margin: 0; color: #14306b; font-size: 16px; }
+  .mission-progress { font-size: 12px; color: #5a6a85; font-weight: 600; }
+  .mission-list { list-style: none; padding: 0; margin: 0; }
+  .mission-list li { padding: 8px 12px; border-radius: 6px;
+    background: #f4f6fa; margin-bottom: 6px; font-size: 13px;
+    color: #5a6a85; transition: all 0.15s;
+    display: flex; align-items: flex-start; gap: 10px; }
+  .mission-list li.active { background: #fff3e0; color: #14306b;
+    border-left: 3px solid #d97706; font-weight: 600; }
+  .mission-list li.done { background: #e8f5e8; color: #15803D;
+    text-decoration: line-through; opacity: 0.85; }
+  .mission-list li .mn-num { font-weight: 700; min-width: 22px; }
+  .mission-list .part-divider { background: transparent; padding: 4px 0;
+    color: #14306b; font-weight: 700; font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.8px; border-left: none; }
+  .ms-status { margin-top: 10px; font-size: 12.5px; min-height: 18px;
+    padding: 6px 10px; border-radius: 6px; }
+  .ms-status.ok { background: #e8f5e8; color: #15803D; }
+  .ms-status.bad { background: #fde8e8; color: #b53a35; }
+  .ms-status.info { background: #e8f0fc; color: #14306b; }
+
+  /* Direction selector tabs */
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .tab { flex: 1; padding: 10px 14px; border: 1px solid #d8dde8;
+    background: #f4f6fa; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 600; color: #5a6a85; text-align: center;
+    transition: all 0.15s; }
+  .tab.active { background: #14306b; color: white; border-color: #14306b; }
+  .tab:hover:not(.active) { background: #e0e6f0; }
+
+</style></head><body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-row">
+      <div class="logo-box">
+        <svg viewBox="0 0 100 100" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 18 74 Q 30 22 50 22 Q 70 22 82 74" stroke="#fff" stroke-width="7"
+                fill="none" stroke-linecap="round"/>
+          <circle cx="18" cy="74" r="9" fill="#d97706"/>
+          <circle cx="82" cy="74" r="9" fill="#d97706"/>
+        </svg>
+      </div>
+      <div>
+        <div class="h-tag">PHYSILAB · VIRTUAL PHYSICS SERIES</div>
+        <div class="h-title">Lab 6 — Reflection &amp; Refraction</div>
+        <div class="h-sub">PHYS 102 Electricity, Magnetism &amp; Optics — Verify Snell's law (n₁ sin θ₁ = n₂ sin θ₂), find the critical angle, observe total internal reflection.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card"><div class="info">
+    <strong>How this works:</strong> A laser fires at the flat face of a semicircular glass block sitting on a printed protractor. <em>Part A</em> (Air → Glass): pick θ₁ and n₂, read θ₂. <em>Part B</em> (Glass → Air): swap the direction to find the critical angle and observe TIR. Use the tabs below to switch direction.
+  </div></div>
+
+  <div class="mission-card">
+    <div class="mission-header">
+      <h3>🎯 Your Mission — Six Steps</h3>
+      <div class="mission-progress" id="missionProgress">0 / 6 complete</div>
+    </div>
+    <ul class="mission-list" id="missionList"></ul>
+    <div class="ms-status info" id="missionStatus">Stay in Part A and start with Mission 1.</div>
+    <div class="button-row">
+      <button class="primary" onclick="checkMission()">✓ Check current mission</button>
+      <button class="secondary" onclick="resetMissions()">↻ Reset missions</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <div class="tab active" id="tabA" onclick="setDir('A2G')">Part A — Air → Glass (n₁ = 1.00)</div>
+      <div class="tab" id="tabB" onclick="setDir('G2A')">Part B — Glass → Air (n₁ = 1.50)</div>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 320px 1fr;">
+      <div>
+        <div class="section-title">Setup</div>
+        <div class="control"><label>Incidence angle θ₁ <span class="value" id="t1Val">30°</span></label>
+          <input type="range" id="t1" min="0" max="80" step="1" value="30"></div>
+        <div class="control"><label><span id="nLbl">Glass index n₂</span> <span class="value" id="n2Val">1.50</span></label>
+          <input type="range" id="n2" min="1.0" max="2.5" step="0.01" value="1.50"></div>
+
+        <div class="readouts" style="margin-top:8px;">
+          <div class="readout"><div class="label">θ₂ (refracted)</div><div class="num" id="t2">— °</div></div>
+          <div class="readout" style="border-left-color:#1a8a4a;"><div class="label">sin θ₁</div><div class="num" id="s1">—</div></div>
+          <div class="readout" style="border-left-color:#1a8a4a;"><div class="label">sin θ₂</div><div class="num" id="s2">—</div></div>
+          <div class="readout" style="border-left-color:#d9544f;"><div class="label" id="ratioLbl">n₂/n₁ = sin θ₁ / sin θ₂</div><div class="num" id="ratio">—</div></div>
+          <div class="readout" style="border-left-color:#f0b800;"><div class="label">Critical angle (G→A)</div><div class="num" id="crit">— °</div></div>
+        </div>
+      </div>
+      <div class="card"><div class="section-title">🔬 Bench Setup</div>
+        <canvas id="canvas" width="540" height="440"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card"><div class="section-title">📋 Trials</div>
+    <div class="button-row" style="margin-bottom:8px;">
+      <button class="primary" onclick="record()">📝 Record</button>
+      <button class="secondary" onclick="clearTrials()">🗑 Clear</button>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>Dir</th><th>n₁</th><th>n₂</th><th>θ₁ (°)</th><th>θ₂ (°)</th><th>n₁sinθ₁</th><th>n₂sinθ₂</th></tr></thead>
+      <tbody id="dataBody"><tr><td colspan="8" style="color:#888; font-style:italic;">No trials yet.</td></tr></tbody>
+    </table>
+  </div>
+
+</div>
+<script>
+// bench_components.js — shared equipment drawing for realistic-bench-style PHYS 102 sims
+// Inject into a sim by inlining (these are functions, not a module — kept browser-compatible)
+
+// ============================================================
+// All functions take a 2D context "ctx" plus position/parameters
+// Used by: Lab 2, 3, 4, 6, 13, 16, 17, 18, 19 (mixed)
+// ============================================================
+
+// Fluke-style yellow digital multimeter
+// reading: string to display on LCD
+// mode: 'V_DC' | 'V_AC' | 'A' | 'OHM' | 'mA'
+// units: string under reading e.g. 'V  DC'
+function drawMultimeter(ctx, x, y, w, h, reading, units, mode = 'V_DC') {
+  // Body
+  const bodyGrad = ctx.createLinearGradient(x, y, x, y+h);
+  bodyGrad.addColorStop(0, '#f5c64a');
+  bodyGrad.addColorStop(1, '#d6a82a');
+  ctx.fillStyle = bodyGrad;
+  ctx.strokeStyle = '#7a5a18'; ctx.lineWidth = 1.5;
+  roundRectPath(ctx, x, y, w, h, 10); ctx.fill(); ctx.stroke();
+
+  // Top label
+  ctx.fillStyle = '#1a2540';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('DIGITAL MULTIMETER', x + w/2, y + 14);
+
+  // LCD
+  const lcdX = x + 14, lcdY = y + 22, lcdW = w - 28, lcdH = 56;
+  const lcdGrad = ctx.createLinearGradient(lcdX, lcdY, lcdX, lcdY+lcdH);
+  lcdGrad.addColorStop(0, '#3a5040');
+  lcdGrad.addColorStop(1, '#5a7058');
+  ctx.fillStyle = lcdGrad;
+  roundRectPath(ctx, lcdX, lcdY, lcdW, lcdH, 4); ctx.fill();
+  ctx.strokeStyle = '#222'; ctx.lineWidth = 1;
+  roundRectPath(ctx, lcdX, lcdY, lcdW, lcdH, 4); ctx.stroke();
+
+  ctx.fillStyle = '#d6f0c8';
+  ctx.font = 'bold 26px Courier New, monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText(reading, lcdX + lcdW - 10, lcdY + 38);
+  ctx.font = 'bold 10px Courier New, monospace';
+  ctx.fillText(units, lcdX + lcdW - 10, lcdY + 52);
+  ctx.fillStyle = 'rgba(214,240,200,0.7)';
+  ctx.font = '9px Courier New, monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('AUTO', lcdX + 6, lcdY + 14);
+
+  // Selector dial
+  const dialCx = x + w/2;
+  const dialCy = y + h - 70;
+  const dialR = 32;
+  ctx.fillStyle = '#2a2a2e';
+  ctx.beginPath(); ctx.arc(dialCx, dialCy, dialR, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#1a1a1c'; ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Determine selected angle from mode
+  const modeAng = { V_DC: -Math.PI/2, V_AC: -Math.PI/4, A: 0, OHM: Math.PI/4, OFF: Math.PI/2, mA: 3*Math.PI/4, mV: Math.PI, Hz: -3*Math.PI/4 };
+  const selAng = modeAng[mode] || -Math.PI/2;
+  ctx.save();
+  ctx.translate(dialCx, dialCy);
+  ctx.rotate(selAng + Math.PI/2);
+  ctx.fillStyle = '#f0c040';
+  ctx.beginPath();
+  ctx.moveTo(0, -4);
+  ctx.lineTo(4, 4);
+  ctx.lineTo(0, -dialR + 6);
+  ctx.lineTo(-4, 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Dial labels
+  const labels = [
+    {a: -Math.PI/2, t:'V⎓', selKey:'V_DC'},
+    {a: -Math.PI/4, t:'V~', selKey:'V_AC'},
+    {a: 0, t:'A', selKey:'A'},
+    {a: Math.PI/4, t:'Ω', selKey:'OHM'},
+    {a: Math.PI/2, t:'OFF', selKey:'OFF'},
+    {a: 3*Math.PI/4, t:'mA', selKey:'mA'},
+    {a: Math.PI, t:'mV', selKey:'mV'},
+    {a: -3*Math.PI/4, t:'Hz', selKey:'Hz'}
+  ];
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  labels.forEach(l => {
+    const lx = dialCx + Math.cos(l.a)*(dialR+10);
+    const ly = dialCy + Math.sin(l.a)*(dialR+10);
+    if (l.selKey === mode) {
+      ctx.fillStyle = '#7a1010';
+      ctx.font = 'bold 10px sans-serif';
+    } else {
+      ctx.fillStyle = '#1a2540';
+      ctx.font = 'bold 9px sans-serif';
+    }
+    ctx.fillText(l.t, lx, ly);
+  });
+  ctx.textBaseline = 'alphabetic';
+
+  // Test lead jacks
+  const jackY = y + h - 14;
+  ctx.fillStyle = '#1a1a1c';
+  ctx.beginPath(); ctx.arc(x + 30, jackY, 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '8px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('COM', x + 30, jackY + 14);
+  ctx.fillStyle = '#7a1010';
+  ctx.beginPath(); ctx.arc(x + w - 30, jackY, 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.fillText('V Ω', x + w - 30, jackY + 14);
+
+  return { redX: x + w - 30, redY: jackY, blackX: x + 30, blackY: jackY };
+}
+
+// Battery — rectangular block with terminals
+function drawBattery(ctx, cx, cy, voltage, label = 'BATTERY') {
+  ctx.fillStyle = '#3a55a0';
+  ctx.fillRect(cx - 22, cy - 25, 44, 50);
+  ctx.strokeStyle = '#1a2540'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(cx - 22, cy - 25, 44, 50);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(voltage.toFixed(1)+' V', cx, cy - 5);
+  ctx.font = '9px sans-serif';
+  ctx.fillText(label, cx, cy + 14);
+  ctx.fillStyle = '#c0c0c0';
+  ctx.fillRect(cx - 12, cy - 32, 6, 7);
+  ctx.fillRect(cx + 6, cy - 32, 6, 7);
+  ctx.fillStyle = '#1a2540';
+  ctx.font = 'bold 9px sans-serif';
+  ctx.fillText('+', cx - 9, cy - 25);
+  ctx.fillText('−', cx + 9, cy - 25);
+  return { plusX: cx - 9, plusY: cy - 32, minusX: cx + 9, minusY: cy - 32 };
+}
+
+// Resistor — beige cylinder with color bands
+function drawResistor(ctx, cx, cy, horizontal = true) {
+  const w = 50, h = 20;
+  const x = cx - w/2, y = cy - h/2;
+  // Body
+  ctx.fillStyle = '#e8d8b8';
+  ctx.strokeStyle = '#5a4a20'; ctx.lineWidth = 1.5;
+  if (horizontal) {
+    roundRectPath(ctx, x, y, w, h, 8); ctx.fill(); ctx.stroke();
+    const bands = ['#7a4a20', '#cc4040', '#3a5db0', '#d0c060'];
+    bands.forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(x + 7 + i*9, y, 4, h);
+    });
+    ctx.strokeStyle = '#a8a8a8'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x - 5, cy); ctx.lineTo(x, cy);
+    ctx.moveTo(x + w, cy); ctx.lineTo(x + w + 5, cy);
+    ctx.stroke();
+    return { leftX: x - 5, leftY: cy, rightX: x + w + 5, rightY: cy };
+  } else {
+    // vertical
+    roundRectPath(ctx, cx - h/2, cy - w/2, h, w, 8); ctx.fill(); ctx.stroke();
+    const bands = ['#7a4a20', '#cc4040', '#3a5db0', '#d0c060'];
+    bands.forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(cx - h/2, cy - w/2 + 7 + i*9, h, 4);
+    });
+    ctx.strokeStyle = '#a8a8a8'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - w/2 - 5); ctx.lineTo(cx, cy - w/2);
+    ctx.moveTo(cx, cy + w/2); ctx.lineTo(cx, cy + w/2 + 5);
+    ctx.stroke();
+    return { topX: cx, topY: cy - w/2 - 5, botX: cx, botY: cy + w/2 + 5 };
+  }
+}
+
+// Capacitor (electrolytic, polarized)
+function drawCapacitor(ctx, cx, cy, fillRatio = 0) {
+  ctx.fillStyle = '#5a8aa8';
+  ctx.fillRect(cx - 18, cy - 20, 36, 40);
+  ctx.strokeStyle = '#1a2540'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(cx - 18, cy - 20, 36, 40);
+  ctx.fillStyle = '#7aaad0';
+  ctx.fillRect(cx - 18, cy - 20, 36, 4);
+  ctx.strokeStyle = '#3a4050'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx - 6, cy - 18); ctx.lineTo(cx + 6, cy - 12);
+  ctx.moveTo(cx + 6, cy - 18); ctx.lineTo(cx - 6, cy - 12);
+  ctx.stroke();
+  ctx.fillStyle = '#d0d0d8';
+  ctx.fillRect(cx + 12, cy - 16, 4, 30);
+  ctx.fillStyle = '#1a2540';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('−', cx + 14, cy);
+  ctx.fillStyle = '#fff';
+  ctx.fillText('+', cx - 12, cy);
+  ctx.strokeStyle = '#a8a8a8'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 24); ctx.lineTo(cx, cy - 20);
+  ctx.moveTo(cx, cy + 20); ctx.lineTo(cx, cy + 24);
+  ctx.stroke();
+  if (fillRatio > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(cx - 16, cy - 18, 30, 36);
+    ctx.clip();
+    ctx.fillStyle = `rgba(217, 84, 79, ${0.6 + 0.4*fillRatio})`;
+    const n = Math.round(8*fillRatio);
+    for (let i = 0; i < n; i++) {
+      const px = cx - 13 + (i%4)*7;
+      const py = cy - 16 + Math.floor(i/4)*5;
+      ctx.beginPath(); ctx.arc(px, py, 1.8, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle = `rgba(50, 90, 176, ${0.6 + 0.4*fillRatio})`;
+    for (let i = 0; i < n; i++) {
+      const px = cx - 13 + (i%4)*7;
+      const py = cy + 12 - Math.floor(i/4)*5;
+      ctx.beginPath(); ctx.arc(px, py, 1.8, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  return { topX: cx, topY: cy - 24, botX: cx, botY: cy + 24 };
+}
+
+// AC source — circle with sine wave
+function drawACSource(ctx, cx, cy, label = 'AC') {
+  ctx.fillStyle = '#fff';
+  ctx.strokeStyle = '#3a4a6a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#2a5db0'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 0; i < 18; i++) {
+    const px = cx - 10 + i, py = cy + Math.sin(i/3)*4;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.fillStyle = '#2a5db0';
+  ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(label, cx, cy + 30);
+  return { topY: cy - 18, botY: cy + 18, x: cx };
+}
+
+// Two-position toggle switch with three terminals
+// switchPos: 'open' | 'left' | 'right'
+function drawTwoPosSwitch(ctx, cx, cy, switchPos, leftLabel = '1', rightLabel = '2') {
+  ctx.fillStyle = '#d8d8e0';
+  ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 1.5;
+  ctx.fillRect(cx - 38, cy - 4, 76, 24);
+  ctx.strokeRect(cx - 38, cy - 4, 76, 24);
+  const leftX = cx - 30, leftY = cy - 12;
+  const rightX = cx + 30, rightY = cy - 12;
+  const poleX = cx, poleY = cy + 12;
+  [[leftX, leftY, '#2a5db0'], [rightX, rightY, '#d9544f'], [poleX, poleY, '#1a2540']].forEach(([px, py, col]) => {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#1a2540'; ctx.lineWidth = 1; ctx.stroke();
+  });
+  let tipX, tipY;
+  if (switchPos === 'left') { tipX = leftX; tipY = leftY; }
+  else if (switchPos === 'right') { tipX = rightX; tipY = rightY; }
+  else { tipX = cx; tipY = cy - 16; }
+  ctx.strokeStyle = '#3a4050'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(poleX, poleY); ctx.lineTo(tipX, tipY); ctx.stroke();
+  ctx.lineCap = 'butt';
+  ctx.fillStyle = '#3a4050';
+  ctx.beginPath(); ctx.arc(tipX, tipY, 3, 0, Math.PI*2); ctx.fill();
+  // Terminal labels
+  ctx.fillStyle = '#2a5db0'; ctx.font = '8px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText(leftLabel, leftX - 5, leftY + 3);
+  ctx.fillStyle = '#d9544f'; ctx.textAlign = 'left';
+  ctx.fillText(rightLabel, rightX + 5, rightY + 3);
+  return { leftX, leftY, rightX, rightY, poleX, poleY };
+}
+
+// Single-pole single-throw push button switch
+function drawSPSTSwitch(ctx, cx, cy, closed) {
+  ctx.fillStyle = '#d8d8e0';
+  ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 1.5;
+  ctx.fillRect(cx - 25, cy - 4, 50, 16);
+  ctx.strokeRect(cx - 25, cy - 4, 50, 16);
+  // Two terminals
+  ctx.fillStyle = '#1a2540';
+  ctx.beginPath(); ctx.arc(cx - 18, cy + 4, 3, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + 18, cy + 4, 3, 0, Math.PI*2); ctx.fill();
+  // Lever
+  ctx.strokeStyle = '#3a4050'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - 18, cy + 4);
+  if (closed) ctx.lineTo(cx + 18, cy + 4);
+  else ctx.lineTo(cx + 14, cy - 12);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+  return { leftX: cx - 18, leftY: cy + 4, rightX: cx + 18, rightY: cy + 4 };
+}
+
+// Alligator clip — small jaw-shaped clip
+function drawAlligatorClip(ctx, cx, cy, color, side = 'top') {
+  ctx.fillStyle = color;
+  ctx.strokeStyle = '#1a2540';
+  ctx.lineWidth = 1;
+  if (side === 'top') {
+    ctx.fillRect(cx - 8, cy - 6, 16, 6);
+    ctx.strokeRect(cx - 8, cy - 6, 16, 6);
+    ctx.beginPath();
+    for (let i = 0; i < 9; i++) {
+      const px = cx - 8 + i*2;
+      const py = cy + (i%2 === 0 ? 0 : 3);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  } else {
+    ctx.fillRect(cx - 8, cy, 16, 6);
+    ctx.strokeRect(cx - 8, cy, 16, 6);
+    ctx.beginPath();
+    for (let i = 0; i < 9; i++) {
+      const px = cx - 8 + i*2;
+      const py = cy - (i%2 === 0 ? 0 : 3);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+}
+
+// Galvanometer — analog needle gauge
+// reading: number; max: range full-scale; label: short text inside dial
+function drawGalvanometer(ctx, cx, cy, reading, max, label = 'G') {
+  const r = 30;
+  ctx.fillStyle = '#fff';
+  ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  // Tick marks across the top
+  ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 1;
+  for (let i = -5; i <= 5; i++) {
+    const ang = -Math.PI/2 + i * Math.PI/12;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(ang)*(r-3), cy + Math.sin(ang)*(r-3));
+    ctx.lineTo(cx + Math.cos(ang)*(r-7), cy + Math.sin(ang)*(r-7));
+    ctx.stroke();
+  }
+  // Center "0"
+  ctx.fillStyle = '#1a2540';
+  ctx.font = '8px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('0', cx, cy - r + 14);
+  ctx.font = 'bold 10px sans-serif';
+  ctx.fillText(label, cx, cy + 6);
+  // Needle
+  const ratio = max > 0 ? reading/max : 0;
+  const ang = Math.max(-1.2, Math.min(1.2, ratio*1.2));
+  ctx.strokeStyle = '#d9544f'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + r - 12);
+  ctx.lineTo(cx + Math.sin(ang)*(r-10), cy + r - 12 - Math.cos(ang)*(r-2));
+  ctx.stroke();
+  ctx.fillStyle = '#3a4050';
+  ctx.beginPath(); ctx.arc(cx, cy + r - 12, 3, 0, Math.PI*2); ctx.fill();
+}
+
+// Coil viewed side-on (multiple ellipses)
+function drawCoil(ctx, cx, cy, w, h, turns = 8, color = '#7a4a20') {
+  ctx.strokeStyle = color; ctx.lineWidth = 2;
+  for (let i = -Math.floor(turns/2); i <= Math.floor(turns/2); i++) {
+    ctx.beginPath();
+    ctx.ellipse(cx + i*4, cy, w, h, 0, 0, Math.PI*2);
+    ctx.stroke();
+  }
+}
+
+// Bar magnet
+function drawBarMagnet(ctx, cx, cy, w, h, leftIsNorth) {
+  if (leftIsNorth) {
+    ctx.fillStyle = '#d9544f';
+    ctx.fillRect(cx - w/2, cy - h/2, w/2, h);
+    ctx.fillStyle = '#3a55a0';
+    ctx.fillRect(cx, cy - h/2, w/2, h);
+  } else {
+    ctx.fillStyle = '#3a55a0';
+    ctx.fillRect(cx - w/2, cy - h/2, w/2, h);
+    ctx.fillStyle = '#d9544f';
+    ctx.fillRect(cx, cy - h/2, w/2, h);
+  }
+  ctx.strokeStyle = '#1a2540'; ctx.lineWidth = 1;
+  ctx.strokeRect(cx - w/2, cy - h/2, w, h);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(leftIsNorth ? 'N' : 'S', cx - w/4, cy);
+  ctx.fillText(leftIsNorth ? 'S' : 'N', cx + w/4, cy);
+  ctx.textBaseline = 'alphabetic';
+}
+
+// Optical bench rail (horizontal scale with mounting holes)
+function drawOpticalBench(ctx, x, y, w, h) {
+  // Aluminum rail look
+  const grad = ctx.createLinearGradient(x, y, x, y+h);
+  grad.addColorStop(0, '#c0c4cc');
+  grad.addColorStop(0.5, '#90949c');
+  grad.addColorStop(1, '#787c84');
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = '#5a6068'; ctx.lineWidth = 1;
+  ctx.strokeRect(x, y, w, h);
+  // Cm scale on top
+  ctx.fillStyle = '#3a4050';
+  ctx.font = '8px sans-serif'; ctx.textAlign = 'center';
+  for (let i = 0; i <= 100; i += 10) {
+    const px = x + (i/100) * w;
+    ctx.beginPath();
+    ctx.moveTo(px, y); ctx.lineTo(px, y+5);
+    ctx.strokeStyle = '#3a4050';
+    ctx.stroke();
+    ctx.fillText(i, px, y - 2);
+  }
+  // mounting holes along bottom
+  ctx.fillStyle = '#2a3038';
+  for (let i = 0; i < w; i += 20) {
+    ctx.beginPath();
+    ctx.arc(x + i + 10, y + h - 4, 1.5, 0, Math.PI*2);
+    ctx.fill();
+  }
+}
+
+// Component holder/mount on optical bench (post + base)
+function drawOpticalMount(ctx, cx, baseY, height) {
+  // Black mounting post
+  ctx.fillStyle = '#2a2a30';
+  ctx.fillRect(cx - 3, baseY - height, 6, height);
+  // Base
+  ctx.fillStyle = '#1a1a20';
+  ctx.fillRect(cx - 12, baseY - 4, 24, 4);
+  ctx.strokeStyle = '#0a0a10';
+  ctx.strokeRect(cx - 12, baseY - 4, 24, 4);
+  // Knob
+  ctx.fillStyle = '#5a5a60';
+  ctx.beginPath(); ctx.arc(cx + 8, baseY - 2, 3, 0, Math.PI*2); ctx.fill();
+}
+
+// Light source (laser pointer / lamp)
+function drawLightSource(ctx, cx, cy, type = 'laser', color = '#d9544f') {
+  if (type === 'laser') {
+    // Body — black cylinder with red end
+    ctx.fillStyle = '#2a2a30';
+    ctx.fillRect(cx - 25, cy - 8, 40, 16);
+    ctx.strokeStyle = '#0a0a10'; ctx.lineWidth = 1;
+    ctx.strokeRect(cx - 25, cy - 8, 40, 16);
+    ctx.fillStyle = color;
+    ctx.fillRect(cx + 12, cy - 6, 6, 12);
+    ctx.strokeRect(cx + 12, cy - 6, 6, 12);
+    // Vent fins
+    for (let i = 0; i < 4; i++) {
+      ctx.strokeStyle = '#0a0a10';
+      ctx.beginPath();
+      ctx.moveTo(cx - 22 + i*5, cy - 8);
+      ctx.lineTo(cx - 22 + i*5, cy + 8);
+      ctx.stroke();
+    }
+    return { exitX: cx + 18, exitY: cy };
+  } else {
+    // Lamp — bulb
+    ctx.fillStyle = '#fff8e1';
+    ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    // base
+    ctx.fillStyle = '#888';
+    ctx.fillRect(cx - 8, cy + 10, 16, 6);
+    // glow
+    const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, 14);
+    glow.addColorStop(0, 'rgba(255,240,180,0.8)');
+    glow.addColorStop(1, 'rgba(255,240,180,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI*2); ctx.fill();
+    return { exitX: cx + 14, exitY: cy };
+  }
+}
+
+// Lens drawn on optical bench
+function drawLens(ctx, cx, baseY, focalSign = 1, glassH = 80) {
+  // Glass body
+  ctx.fillStyle = 'rgba(140, 200, 230, 0.5)';
+  ctx.strokeStyle = '#3a6a8a'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  if (focalSign > 0) {
+    // Converging: biconvex
+    ctx.moveTo(cx, baseY - glassH);
+    ctx.bezierCurveTo(cx + 12, baseY - glassH*0.7, cx + 12, baseY - glassH*0.3, cx, baseY);
+    ctx.bezierCurveTo(cx - 12, baseY - glassH*0.3, cx - 12, baseY - glassH*0.7, cx, baseY - glassH);
+  } else {
+    // Diverging: biconcave
+    ctx.moveTo(cx - 6, baseY - glassH);
+    ctx.lineTo(cx + 6, baseY - glassH);
+    ctx.bezierCurveTo(cx + 1, baseY - glassH*0.7, cx + 1, baseY - glassH*0.3, cx + 6, baseY);
+    ctx.lineTo(cx - 6, baseY);
+    ctx.bezierCurveTo(cx - 1, baseY - glassH*0.3, cx - 1, baseY - glassH*0.7, cx - 6, baseY - glassH);
+  }
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+}
+
+// Mirror (concave / convex / plane)
+function drawMirror(ctx, cx, baseY, height, type = 'concave') {
+  ctx.strokeStyle = '#3a4050';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  if (type === 'concave') {
+    ctx.arc(cx + 30, baseY - height/2, 70, Math.PI - 0.45, Math.PI + 0.45);
+  } else if (type === 'convex') {
+    ctx.arc(cx - 30, baseY - height/2, 70, -0.45, 0.45);
+  } else {
+    ctx.moveTo(cx, baseY - height); ctx.lineTo(cx, baseY);
+  }
+  ctx.stroke();
+  // Hatching behind to show "mirror back"
+  ctx.strokeStyle = '#888';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 8; i++) {
+    const yy = baseY - 8 - i*((height-16)/8);
+    if (type === 'convex') {
+      ctx.beginPath();
+      ctx.moveTo(cx + 4, yy); ctx.lineTo(cx + 12, yy - 5);
+      ctx.stroke();
+    } else if (type === 'concave') {
+      ctx.beginPath();
+      ctx.moveTo(cx - 4, yy); ctx.lineTo(cx - 12, yy - 5);
+      ctx.stroke();
+    }
+  }
+}
+
+// Wood/metal bench background
+function drawBenchTop(ctx, x, y, w, h) {
+  const grad = ctx.createLinearGradient(x, y, x, y+h);
+  grad.addColorStop(0, '#e8e0d0');
+  grad.addColorStop(1, '#d8d0c0');
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, y, w, h);
+}
+
+// Breadboard / circuit panel background
+function drawBoard(ctx, x, y, w, h) {
+  ctx.fillStyle = '#f0f0e8';
+  ctx.strokeStyle = '#a09a8a'; ctx.lineWidth = 1;
+  roundRectPath(ctx, x, y, w, h, 6); ctx.fill(); ctx.stroke();
+}
+
+// Wire helpers
+function wirePath(ctx, points, color = '#1a1a20', lw = 2) {
+  ctx.strokeStyle = color; ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+  ctx.stroke();
+}
+
+// Animated current dots flowing around a path
+function drawCurrentDots(ctx, path, phase, numDots = 6, color = '#f0b800') {
+  const segLens = [];
+  let total = 0;
+  for (let i = 0; i < path.length-1; i++) {
+    const dx = path[i+1][0] - path[i][0], dy = path[i+1][1] - path[i][1];
+    const L = Math.hypot(dx, dy);
+    segLens.push(L); total += L;
+  }
+  for (let d = 0; d < numDots; d++) {
+    const fraction = ((phase + d/numDots) % 1) * total;
+    let acc = 0;
+    for (let i = 0; i < path.length-1; i++) {
+      if (acc + segLens[i] >= fraction) {
+        const f = (fraction - acc) / segLens[i];
+        const x = path[i][0] + (path[i+1][0]-path[i][0])*f;
+        const y = path[i][1] + (path[i+1][1]-path[i][1])*f;
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = `${color}66`;
+        ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI*2); ctx.stroke();
+        break;
+      }
+      acc += segLens[i];
+    }
+  }
+}
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let trials = [];
+
+function compute() {
+  const t1 = +document.getElementById('t1').value;
+  const n2 = +document.getElementById('n2').value;
+  const n1 = 1.0;
+  const sin1 = Math.sin(t1*Math.PI/180);
+  let t2 = NaN, sin2;
+  if (n1*sin1/n2 <= 1) {
+    sin2 = n1*sin1/n2;
+    t2 = Math.asin(sin2)*180/Math.PI;
+  } else {
+    sin2 = NaN;
+  }
+  const tCrit = Math.asin(n1/n2)*180/Math.PI;
+  return { t1, t2, sin1, sin2, n1, n2, tCrit };
+}
+
+function update() {
+  const c = compute();
+  document.getElementById('t1Val').textContent = c.t1+'°';
+  document.getElementById('n2Val').textContent = c.n2.toFixed(2);
+  document.getElementById('t2').textContent = isNaN(c.t2) ? 'TIR' : c.t2.toFixed(2)+'°';
+  document.getElementById('s1').textContent = c.sin1.toFixed(4);
+  document.getElementById('s2').textContent = isNaN(c.sin2) ? '—' : c.sin2.toFixed(4);
+  document.getElementById('ratio').textContent = (isNaN(c.sin2) || c.sin2 < 1e-6) ? '—' : (c.sin1/c.sin2).toFixed(3);
+  document.getElementById('crit').textContent = c.tCrit.toFixed(2)+'°';
+}
+
+function record() {
+  const c = compute();
+  if (isNaN(c.t2)) { alert('Total internal reflection — no refracted ray to record.'); return; }
+  trials.push(c);
+  renderTrials();
+}
+function clearTrials() { trials = []; renderTrials(); }
+function renderTrials() {
+  const tb = document.getElementById('dataBody');
+  if (trials.length === 0) { tb.innerHTML = '<tr><td colspan="6" style="color:#888; font-style:italic;">No trials yet.</td></tr>'; return; }
+  tb.innerHTML = trials.map((t,i) =>
+    `<tr><td>${i+1}</td><td>${t.t1}</td><td>${t.t2.toFixed(2)}</td><td>${t.sin1.toFixed(4)}</td><td>${t.sin2.toFixed(4)}</td><td>${(t.sin1/t.sin2).toFixed(3)}</td></tr>`
+  ).join('');
+}
+
+function draw() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+  // Black optical bench background
+  ctx.fillStyle = '#1a1a1a'; ctx.fillRect(0, 0, W, H);
+
+  const c = compute();
+  const cx = W/2, cy = H/2 + 30;
+
+  // Protractor under the block
+  drawProtractor(cx, cy);
+
+  // Glass block (semicircular)
+  drawGlassBlock(cx, cy);
+
+  // Normal line
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1;
+  ctx.setLineDash([4,4]);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 130); ctx.lineTo(cx, cy + 130);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Incident ray
+  const inLength = 200;
+  const angRad1 = c.t1*Math.PI/180;
+  const ix0 = cx + inLength*Math.sin(angRad1);
+  const iy0 = cy - inLength*Math.cos(angRad1);
+  // Laser body at end of incident ray
+  ctx.save();
+  ctx.translate(ix0, iy0);
+  ctx.rotate(angRad1 + Math.PI);
+  drawLightSource(ctx, 0, 0, 'laser', '#d9544f');
+  ctx.restore();
+  // Incoming beam
+  ctx.strokeStyle = '#ff5040'; ctx.lineWidth = 2;
+  ctx.shadowColor = '#ff5040'; ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(ix0, iy0); ctx.lineTo(cx, cy);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Reflected ray
+  const refX = cx - inLength*Math.sin(angRad1);
+  const refY = cy - inLength*Math.cos(angRad1);
+  ctx.strokeStyle = 'rgba(255,80,64,0.5)'; ctx.lineWidth = 1.5;
+  ctx.setLineDash([5,3]);
+  ctx.beginPath();
+  ctx.moveTo(cx, cy); ctx.lineTo(refX, refY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Refracted ray (going downward into the block)
+  if (!isNaN(c.t2)) {
+    const angRad2 = c.t2*Math.PI/180;
+    const outLength = 100; // length within the semicircular block
+    const ox = cx + outLength*Math.sin(angRad2);
+    const oy = cy + outLength*Math.cos(angRad2);
+    ctx.strokeStyle = '#ff5040'; ctx.lineWidth = 2;
+    ctx.shadowColor = '#ff5040'; ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy); ctx.lineTo(ox, oy);
+    ctx.stroke();
+    // Continuing ray after curved exit (no second refraction since it exits along normal)
+    const exitL = 60;
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.lineTo(cx + (outLength + exitL)*Math.sin(angRad2), cy + (outLength + exitL)*Math.cos(angRad2));
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  } else {
+    // TIR — show the reflected ray inside the block
+    ctx.strokeStyle = '#ff5040'; ctx.lineWidth = 2;
+    ctx.shadowColor = '#ff5040'; ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    const angRefl = (180 - c.t1)*Math.PI/180;
+    ctx.lineTo(cx + 100*Math.sin(-angRad1), cy + 100*Math.cos(-angRad1));
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#f0b800'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('TOTAL INTERNAL REFLECTION', cx, cy + 80);
+  }
+
+  // Angle labels
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('θ₁ = '+c.t1+'°', cx + 30, cy - 50);
+  if (!isNaN(c.t2)) ctx.fillText('θ₂ = '+c.t2.toFixed(1)+'°', cx + 20, cy + 50);
+
+  // Title
+  ctx.fillStyle = '#7ad0e8'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('Optical bench: laser → flat face → semicircular block → exits perpendicular', 12, 22);
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.fillText('Air (n₁=1.00) above, glass (n₂='+c.n2.toFixed(2)+') below', 12, 38);
+}
+
+function drawProtractor(cx, cy) {
+  // Half-circle protractor (like a paper one underneath)
+  ctx.fillStyle = '#fafaf0';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 130, 0, Math.PI*2);
+  ctx.fill();
+  // Tick marks every 10 degrees
+  ctx.strokeStyle = '#3a4050'; ctx.lineWidth = 0.5;
+  ctx.fillStyle = '#3a4050'; ctx.font = '9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let deg = 0; deg < 360; deg += 10) {
+    const a = (deg - 90)*Math.PI/180;
+    ctx.beginPath();
+    ctx.moveTo(cx + 125*Math.cos(a), cy + 125*Math.sin(a));
+    ctx.lineTo(cx + 130*Math.cos(a), cy + 130*Math.sin(a));
+    ctx.stroke();
+    if (deg % 30 === 0) {
+      ctx.fillText(deg, cx + 117*Math.cos(a), cy + 117*Math.sin(a));
+    }
+  }
+  ctx.textBaseline = 'alphabetic';
+  // Outer rim
+  ctx.strokeStyle = '#3a4050'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(cx, cy, 130, 0, Math.PI*2); ctx.stroke();
+}
+
+function drawGlassBlock(cx, cy) {
+  // Flat side faces up (i.e., the laser hits the flat surface)
+  // Semicircle pointing down
+  ctx.fillStyle = 'rgba(140, 200, 230, 0.4)';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 100, 0, Math.PI);
+  ctx.lineTo(cx - 100, cy);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#3a6a8a'; ctx.lineWidth = 1.5;
+  ctx.stroke();
+  // Glass label
+  ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = 'italic 10px serif'; ctx.textAlign = 'center';
+  ctx.fillText('glass block', cx, cy + 70);
+}
+
+
+// ============================================================
+// PHYSILAB EXTENSIONS — Lab 6 (added by build_simulator.py)
+// ============================================================
+// trials already declared above
+
+// Direction state
+let dirMode = 'A2G';   // 'A2G' = Air→Glass, 'G2A' = Glass→Air
+
+function setDir(d) {
+  dirMode = d;
+  document.getElementById('tabA').classList.toggle('active', d === 'A2G');
+  document.getElementById('tabB').classList.toggle('active', d === 'G2A');
+  // Update label
+  document.getElementById('nLbl').textContent =
+    d === 'A2G' ? 'Glass index n₂' : 'Glass index n₁';
+  document.getElementById('ratioLbl').textContent =
+    d === 'A2G' ? 'n₂/n₁ = sin θ₁ / sin θ₂' : 'n₁/n₂ = sin θ₂ / sin θ₁';
+  update();
+}
+
+// Override compute() to handle both directions
+function compute() {
+  const t1 = +document.getElementById('t1').value;
+  const nGlass = +document.getElementById('n2').value;
+  let n1, n2;
+  if (dirMode === 'A2G') { n1 = 1.0; n2 = nGlass; }
+  else                    { n1 = nGlass; n2 = 1.0; }
+  const sin1 = Math.sin(t1*Math.PI/180);
+  let t2 = NaN, sin2;
+  if (n1*sin1/n2 <= 1) {
+    sin2 = n1*sin1/n2;
+    t2 = Math.asin(sin2)*180/Math.PI;
+  } else {
+    sin2 = NaN;
+  }
+  // Critical angle is always for the dense→sparse case (i.e. n_glass → air)
+  const tCrit = Math.asin(1.0/nGlass)*180/Math.PI;
+  return { t1, t2, sin1, sin2, n1, n2, nGlass, tCrit, dirMode };
+}
+
+function update() {
+  const c = compute();
+  document.getElementById('t1Val').textContent = c.t1+'°';
+  document.getElementById('n2Val').textContent = c.nGlass.toFixed(2);
+  document.getElementById('t2').textContent = isNaN(c.t2) ? 'TIR' : c.t2.toFixed(2)+'°';
+  document.getElementById('s1').textContent = c.sin1.toFixed(4);
+  document.getElementById('s2').textContent = isNaN(c.sin2) ? '—' : c.sin2.toFixed(4);
+  document.getElementById('ratio').textContent = (isNaN(c.sin2) || c.sin2 < 1e-6) ? '—' : (c.sin1/c.sin2).toFixed(3);
+  document.getElementById('crit').textContent = c.tCrit.toFixed(2)+'°';
+}
+
+function record() {
+  const c = compute();
+  if (isNaN(c.t2)) {
+    // Record a TIR row
+    trials.push({ dir: c.dirMode, n1: c.n1, n2: c.n2, t1: c.t1, t2: NaN, sin1: c.sin1, sin2: NaN, tir: true });
+  } else {
+    trials.push({ dir: c.dirMode, n1: c.n1, n2: c.n2, t1: c.t1, t2: c.t2, sin1: c.sin1, sin2: c.sin2, tir: false });
+  }
+  renderTrials();
+}
+function clearTrials() { trials = []; renderTrials(); }
+function renderTrials() {
+  const tb = document.getElementById('dataBody');
+  if (trials.length === 0) {
+    tb.innerHTML = '<tr><td colspan="8" style="color:#888; font-style:italic;">No trials yet.</td></tr>';
+    return;
+  }
+  tb.innerHTML = trials.map((t,i) => {
+    const dirLbl = t.dir === 'A2G' ? 'A→G' : 'G→A';
+    if (t.tir) {
+      return `<tr><td>${i+1}</td><td>${dirLbl}</td><td>${t.n1.toFixed(2)}</td><td>${t.n2.toFixed(2)}</td><td>${t.t1}</td><td><b>TIR</b></td><td>${(t.n1*t.sin1).toFixed(4)}</td><td>—</td></tr>`;
+    } else {
+      return `<tr><td>${i+1}</td><td>${dirLbl}</td><td>${t.n1.toFixed(2)}</td><td>${t.n2.toFixed(2)}</td><td>${t.t1}</td><td>${t.t2.toFixed(2)}</td><td>${(t.n1*t.sin1).toFixed(4)}</td><td>${(t.n2*t.sin2).toFixed(4)}</td></tr>`;
+    }
+  }).join('');
+}
+
+// ============================================================
+// MISSION SYSTEM
+// ============================================================
+const missions = [
+  // Part A — 4 missions (Snell's law verification)
+  { id:1, part:'A', title:"Mission 1: Trial 1 — Air → Glass, θ₁ = 15°, n₂ = 1.50",
+    check: () => dirMode === 'A2G'
+              && Math.abs(+document.getElementById('t1').value - 15) < 1
+              && Math.abs(+document.getElementById('n2').value - 1.50) < 0.02
+              && trials.some(t=>t.dir==='A2G' && t.t1===15 && Math.abs(t.n2-1.50)<0.02 && !t.tir),
+    hint: "Make sure the Part A tab is selected. Set θ₁ = 15° and n₂ = 1.50, then click Record. Expect θ₂ ≈ 9.94°." },
+  { id:2, part:'A', title:"Mission 2: Trial 2 — θ₁ = 30°, n₂ = 1.50",
+    check: () => trials.some(t=>t.dir==='A2G' && t.t1===30 && Math.abs(t.n2-1.50)<0.02 && !t.tir),
+    hint: "Keep n₂ = 1.50, set θ₁ = 30°. Record. Expect θ₂ ≈ 19.47°." },
+  { id:3, part:'A', title:"Mission 3: Trial 3 — θ₁ = 45°, n₂ = 1.50",
+    check: () => trials.some(t=>t.dir==='A2G' && t.t1===45 && Math.abs(t.n2-1.50)<0.02 && !t.tir),
+    hint: "Set θ₁ = 45°. Record. Expect θ₂ ≈ 28.13°." },
+  { id:4, part:'A', title:"Mission 4: Trial 4 — θ₁ = 60°, n₂ = 1.50",
+    check: () => trials.some(t=>t.dir==='A2G' && t.t1===60 && Math.abs(t.n2-1.50)<0.02 && !t.tir),
+    hint: "Set θ₁ = 60°. Record. Expect θ₂ ≈ 35.26°." },
+  // Part B — 2 missions
+  { id:5, part:'B', title:"Mission 5: Switch to Part B. Find the critical angle (Glass → Air, n = 1.50)",
+    check: () => dirMode === 'G2A'
+              && Math.abs(+document.getElementById('t1').value - 42) < 2
+              && Math.abs(+document.getElementById('n2').value - 1.50) < 0.02
+              && trials.some(t=>t.dir==='G2A' && Math.abs(t.t1-42)<3 && Math.abs(t.n2-1.0)<0.02
+                                && !t.tir && Math.abs(t.t2 - 90) < 8),
+    hint: "Click the Part B tab. Increase θ₁ slowly until θ₂ approaches 90° — that is the critical angle (~41.8°). Record." },
+  { id:6, part:'B', title:"Mission 6: Trial 6 — θ₁ ≈ 50° (TIR; θ₁ > θ_c)",
+    check: () => trials.some(t=>t.dir==='G2A' && t.t1>=46 && t.tir),
+    hint: "Set θ₁ to any value larger than the critical angle (e.g. 50°). The display reads TIR. Click Record." },
+];
+
+let currentMission = 0;
+let missionDone = missions.map(()=>false);
+
+function renderMissions() {
+  const ul = document.getElementById('missionList');
+  let html = '';
+  let lastPart = null;
+  missions.forEach((m, i) => {
+    if (m.part !== lastPart) {
+      lastPart = m.part;
+      html += `<li class="part-divider">${m.part === 'A' ? '— Part A: Snell\'s law (Air → Glass) —' : '— Part B: Critical angle & TIR (Glass → Air) —'}</li>`;
+    }
+    const cls = missionDone[i] ? 'done' : (i === currentMission ? 'active' : '');
+    html += `<li class="${cls}"><span class="mn-num">${i+1}.</span><span>${m.title}</span></li>`;
+  });
+  ul.innerHTML = html;
+  document.getElementById('missionProgress').textContent =
+    `${missionDone.filter(x=>x).length} / ${missions.length} complete`;
+}
+
+function checkMission() {
+  const status = document.getElementById('missionStatus');
+  status.className = 'ms-status';
+  if (currentMission >= missions.length) {
+    status.classList.add('ok');
+    status.textContent = '✨ All missions complete!';
+    return;
+  }
+  const m = missions[currentMission];
+  if (m.check()) {
+    missionDone[currentMission] = true;
+    currentMission++;
+    if (currentMission >= missions.length) {
+      status.classList.add('ok');
+      status.textContent = '✨ All 6 missions complete — you are ready for the analysis questions!';
+    } else {
+      status.classList.add('ok');
+      const nextM = missions[currentMission];
+      status.textContent = `✓ Mission ${m.id} complete! Next: ${nextM.title}`;
+    }
+  } else {
+    status.classList.add('bad');
+    status.textContent = '✗ Not yet. ' + m.hint;
+  }
+  renderMissions();
+}
+
+function resetMissions() {
+  currentMission = 0;
+  missionDone = missions.map(()=>false);
+  document.getElementById('missionStatus').className = 'ms-status info';
+  document.getElementById('missionStatus').textContent = 'Stay in Part A and start with Mission 1.';
+  renderMissions();
+}
+
+// Re-wire input listeners (in case existing event-binding code is removed)
+['t1','n2'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', update);
+  el.addEventListener('change', update);
+});
+
+renderMissions();
+update();
+
+function loop() { draw(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script></body></html>

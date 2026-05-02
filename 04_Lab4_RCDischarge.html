@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RC Circuit Discharge — PHYS 102</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0; padding: 16px; background: #f4f6fa; color: #1a2540; }
+  h1 { margin: 0 0 4px 0; font-size: 22px; color: #1a3a7a; }
+  .subtitle { color: #5a6a85; font-size: 14px; margin-bottom: 16px; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .card { background: white; border-radius: 10px; padding: 16px; margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .grid { display: grid; gap: 16px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr !important; } }
+  .section-title { font-size: 16px; font-weight: 700; color: #1a3a7a;
+    margin-bottom: 8px; padding-bottom: 6px; border-bottom: 2px solid #d9e2f3; }
+  .info { background: #fff8e1; border-left: 3px solid #f0b800;
+    padding: 10px 12px; border-radius: 6px; font-size: 13px;
+    margin-bottom: 12px; color: #5a4a00; }
+  .help { background: #f0f7ff; border-left: 3px solid #2a5db0;
+    padding: 10px 12px; border-radius: 6px; font-size: 13px;
+    margin: 12px 0; color: #1a3a7a; }
+  .controls { display: grid; gap: 12px; margin-bottom: 12px; }
+  .control { display: flex; flex-direction: column; }
+  .control label { font-size: 13px; font-weight: 600; color: #1a3a7a;
+    margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .control .value { font-family: monospace; color: #2a5db0; font-weight: 700; }
+  input[type="range"] { width: 100%; accent-color: #2a5db0; }
+  select { padding: 6px 8px; border-radius: 6px; border: 1px solid #d8dde8;
+    font-size: 13px; width: 100%; }
+  button { padding: 8px 16px; border: none; border-radius: 6px;
+    font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  button.primary { background: #2a5db0; color: white; }
+  button.primary:hover { background: #1a4590; }
+  button.secondary { background: #e0e6f0; color: #1a3a7a; }
+  button.secondary:hover { background: #c8d2e4; }
+  button.danger { background: #d9544f; color: white; }
+  button.danger:hover { background: #b53a35; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .button-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  canvas { width: 100%; height: auto; border: 1px solid #d8dde8;
+    border-radius: 6px; background: white; display: block; }
+  .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px; margin-top: 12px; }
+  .readout { background: #f4f6fa; padding: 8px 10px; border-radius: 6px;
+    border-left: 3px solid #2a5db0; }
+  .readout .label { font-size: 11px; color: #5a6a85;
+    text-transform: uppercase; letter-spacing: 0.5px; }
+  .readout .num { font-family: monospace; font-size: 16px; font-weight: 700; color: #1a2540; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th, td { padding: 6px 8px; border: 1px solid #d8dde8;
+    text-align: center; font-family: monospace; }
+  th { background: #d9e2f3; color: #1a3a7a; font-weight: 700; }
+  tr:nth-child(even) td { background: #f8fafd; }
+  .stats-box { background: #e8f4ff; border: 1px solid #b8daf0;
+    border-radius: 6px; padding: 12px; margin-top: 12px; }
+.lcd { background: #4a6048; color: #d6f0c8; font-family: 'Courier New', monospace;
+  border-radius: 4px; padding: 8px 14px; text-align: right; font-weight: bold;
+  box-shadow: inset 0 1px 4px rgba(0,0,0,0.5); }
+.lcd-big { font-size: 28px; line-height: 1.0; }
+.lcd-small { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+
+  /* PhysiLab header band */
+  .header { background: linear-gradient(135deg, #14306b 0%, #1f4ea8 100%);
+    color: white; padding: 18px 24px; border-radius: 14px;
+    margin-bottom: 16px; box-shadow: 0 2px 8px rgba(20,48,107,0.25);
+    border-bottom: 4px solid #d97706; }
+  .header-row { display: flex; align-items: center; gap: 14px; }
+  .logo-box { width: 52px; height: 52px;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; }
+  .h-tag { font-size: 11px; letter-spacing: 1.6px; opacity: 0.85;
+    font-weight: 600; color: #bcd0f0; }
+  .h-title { margin: 2px 0 0 0; color: white; font-size: 22px;
+    font-weight: 700; letter-spacing: -0.3px; }
+  .h-sub { margin-top: 4px; opacity: 0.88; font-size: 13px;
+    color: white; max-width: 720px; }
+
+  /* Mission panel */
+  .mission-card { background: white; border-radius: 10px; padding: 16px;
+    margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border-left: 4px solid #d97706; }
+  .mission-header { display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 10px; }
+  .mission-header h3 { margin: 0; color: #14306b; font-size: 16px; }
+  .mission-progress { font-size: 12px; color: #5a6a85; font-weight: 600; }
+  .mission-list { list-style: none; padding: 0; margin: 0; }
+  .mission-list li { padding: 8px 12px; border-radius: 6px;
+    background: #f4f6fa; margin-bottom: 6px; font-size: 13px;
+    color: #5a6a85; transition: all 0.15s;
+    display: flex; align-items: flex-start; gap: 10px; }
+  .mission-list li.active { background: #fff3e0; color: #14306b;
+    border-left: 3px solid #d97706; font-weight: 600; }
+  .mission-list li.done { background: #e8f5e8; color: #15803D;
+    text-decoration: line-through; }
+  .mission-dot { width: 14px; height: 14px; border-radius: 50%;
+    background: #d8dde8; flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: white; font-weight: 700; }
+  .mission-list li.active .mission-dot { background: #d97706; }
+  .mission-list li.done .mission-dot { background: #15803D; }
+  .mission-check-row { margin-top: 10px; display: flex; gap: 8px;
+    align-items: center; }
+  .mission-status { font-size: 12px; padding: 4px 10px; border-radius: 4px;
+    background: #f4f6fa; color: #5a6a85; }
+  .mission-status.ok { background: #e8f5e8; color: #15803D; }
+  .mission-status.fail { background: #fbe9e7; color: #c0392b; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-row">
+      <div class="logo-box">
+        <svg viewBox="0 0 48 44" width="40" height="36" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 8 36 Q 24 6 40 36" fill="none" stroke="#fef3c7" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="40" cy="36" r="3.6" fill="#f59e0b"/>
+          <rect x="6" y="36" width="6" height="4" rx="1" fill="#f59e0b"/>
+        </svg>
+      </div>
+      <div>
+        <div class="h-tag">PHYSILAB &middot; VIRTUAL PHYSICS SERIES</div>
+        <h1 class="h-title">Lab 4 &mdash; RC Circuit Discharge</h1>
+        <div class="h-sub">PHYS 102 Electricity, Magnetism &amp; Optics &nbsp;&middot;&nbsp; Charge a capacitor through a resistor, then discharge it. Watch the voltmeter trace V<sub>C</sub>(t) = V&#8320;&middot;e<sup>&#8722;t/&tau;</sup> with time constant &tau; = RC &mdash; analysis goes on your lab worksheet.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="info">
+      A real bench experiment: a battery, a resistor R, a capacitor C, a two-position switch, and a digital multimeter set to DC volts measure V<sub>C</sub>(t) across the capacitor. Move the switch to <b>CHARGE</b> to fill the capacitor up to V&#8320;, then flip to <b>DISCHARGE</b> to watch it drain through R. The voltage decay V(t) = V&#8320;&middot;e<sup>&#8722;t/&tau;</sup> with time constant &tau; = RC.
+    </div>
+  </div>
+
+  <!-- Mission Panel -->
+  <div class="mission-card">
+    <div class="mission-header">
+      <h3>&#127919; Your Mission &mdash; Seven Steps</h3>
+      <div class="mission-progress" id="missionProgress">0 / 7 complete</div>
+    </div>
+    <ul class="mission-list" id="missionList"></ul>
+    <div class="mission-check-row">
+      <button class="primary" onclick="checkMission()">&#10003; Check current mission</button>
+      <button class="secondary" onclick="resetMissions()">&#8635; Reset missions</button>
+      <span class="mission-status" id="missionStatus">Follow each step in order. Set sliders, charge, discharge, record at the right times.</span>
+    </div>
+  </div>
+
+
+  <div class="grid" style="grid-template-columns: 320px 1fr;">
+    <div class="card">
+      <div class="section-title">Components</div>
+
+      <div style="padding:8px; border:1px solid #d8dde8; border-radius:6px; margin-bottom:8px;">
+        <div style="font-weight:700; color:#2a5db0; margin-bottom:6px;">🔋 Battery</div>
+        <div class="control"><label>EMF V₀ <span class="value" id="V0Val">9.0 V</span></label>
+          <input type="range" id="V0" min="1.5" max="12" step="0.5" value="9"></div>
+      </div>
+
+      <div style="padding:8px; border:1px solid #d8dde8; border-radius:6px; margin-bottom:8px;">
+        <div style="font-weight:700; color:#d9544f; margin-bottom:6px;">⚡ Resistor R</div>
+        <div class="control"><label>Resistance <span class="value" id="RVal">10 kΩ</span></label>
+          <input type="range" id="R" min="1" max="100" step="1" value="10"></div>
+      </div>
+
+      <div style="padding:8px; border:1px solid #d8dde8; border-radius:6px; margin-bottom:8px;">
+        <div style="font-weight:700; color:#1a8a4a; margin-bottom:6px;">⊕ Capacitor C</div>
+        <div class="control"><label>Capacitance <span class="value" id="CVal">100 μF</span></label>
+          <input type="range" id="C" min="10" max="1000" step="10" value="100"></div>
+      </div>
+
+      <div class="readouts">
+        <div class="readout"><div class="label">τ = RC (theoretical)</div><div class="num" id="tauTh">— s</div></div>
+        <div class="readout" style="border-left-color:#1a8a4a;"><div class="label">5τ (≈ fully discharged)</div><div class="num" id="t5tau">— s</div></div>
+      </div>
+
+      <div class="button-row" style="margin-top:10px;">
+        <button class="primary" id="chargeBtn" onclick="setSwitch('charge')">⬆ CHARGE</button>
+        <button class="primary" id="dischargeBtn" style="background:#d9544f;" onclick="setSwitch('discharge')">⬇ DISCHARGE</button>
+      </div>
+      <div class="button-row" style="margin-top:6px;">
+        <button class="secondary" onclick="resetSim()">↻ Reset (open circuit)</button>
+      </div>
+
+      <div class="help" style="margin-top:8px;">
+        <b>Steps:</b><br>
+        ① Click CHARGE — wait until LCD reads near V₀.<br>
+        ② Click DISCHARGE — watch voltage drop.<br>
+        ③ Click "Record at this t" at landmark voltages (V₀, V₀/2, V₀/e ≈ 0.368V₀).<br>
+        ④ Use the data to find τ.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">🔬 Bench Setup</div>
+      <canvas id="canvas" width="700" height="460"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="grid" style="grid-template-columns: 1fr 1fr;">
+      <div>
+        <div class="section-title">📈 V<sub>C</sub>(t) — live trace</div>
+        <canvas id="trace" width="500" height="240"></canvas>
+      </div>
+      <div>
+        <div class="section-title">📋 Time-stamp Recordings</div>
+        <div class="button-row" style="margin-bottom:6px;">
+          <button class="primary" onclick="recordPoint()">📝 Record at this t</button>
+          <button class="secondary" onclick="clearPoints()">🗑 Clear</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>t (s)</th><th>V<sub>C</sub> (V)</th><th>V/V₀</th><th>ln(V₀/V)</th></tr></thead>
+          <tbody id="dataBody"><tr><td colspan="5" style="color:#888; font-style:italic;">No recordings yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ids = ['V0','R','C'];
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const trace = document.getElementById('trace');
+const tctx = trace.getContext('2d');
+
+let points = [];
+let traceData = []; // {t, V}
+let switchPos = 'open'; // 'open' | 'charge' | 'discharge'
+let Vcap = 0;          // current capacitor voltage
+let simTime = 0;       // time since last switch change
+let realTimeStart = 0;
+let lastFrame = null;
+
+function update() {
+  const V0 = +document.getElementById('V0').value;
+  const R = (+document.getElementById('R').value) * 1000;        // Ω
+  const C = (+document.getElementById('C').value) * 1e-6;        // F
+  const tau = R * C;
+  document.getElementById('V0Val').textContent = V0.toFixed(1)+' V';
+  document.getElementById('RVal').textContent = (+document.getElementById('R').value)+' kΩ';
+  document.getElementById('CVal').textContent = (+document.getElementById('C').value)+' μF';
+  document.getElementById('tauTh').textContent = tau.toFixed(3)+' s';
+  document.getElementById('t5tau').textContent = (5*tau).toFixed(2)+' s';
+}
+
+function setSwitch(pos) {
+  switchPos = pos;
+  simTime = 0;
+  realTimeStart = performance.now();
+  traceData = [];
+  // If we're starting CHARGE from rest, capacitor is at 0
+  // If we're starting DISCHARGE, keep current Vcap
+  if (pos === 'charge' && Vcap < 0.01) Vcap = 0;
+  if (!lastFrame) requestAnimationFrame(loop);
+}
+
+function resetSim() {
+  switchPos = 'open';
+  Vcap = 0;
+  simTime = 0;
+  traceData = [];
+  draw();
+  drawTrace();
+}
+
+function loop(now) {
+  if (lastFrame === null) lastFrame = now;
+  const dt = Math.min(0.05, (now - lastFrame)/1000);
+  lastFrame = now;
+
+  const V0 = +document.getElementById('V0').value;
+  const R = (+document.getElementById('R').value) * 1000;
+  const C = (+document.getElementById('C').value) * 1e-6;
+  const tau = R * C;
+
+  if (switchPos === 'charge') {
+    // V(t) = V0 * (1 - exp(-t/tau)) — exact formula approach with current state
+    // Use ODE: dV/dt = (V0 - V)/tau
+    Vcap += (V0 - Vcap) * (dt/tau);
+    if (Vcap > V0) Vcap = V0;
+    simTime += dt;
+    traceData.push({t: simTime, V: Vcap, mode: 'charge'});
+  } else if (switchPos === 'discharge') {
+    // dV/dt = -V/tau
+    Vcap += (-Vcap) * (dt/tau);
+    if (Vcap < 0) Vcap = 0;
+    simTime += dt;
+    traceData.push({t: simTime, V: Vcap, mode: 'discharge'});
+  }
+  // limit trace length
+  if (traceData.length > 2000) traceData = traceData.slice(-2000);
+
+  draw();
+  drawTrace();
+  requestAnimationFrame(loop);
+}
+
+function recordPoint() {
+  if (switchPos === 'open') { alert('Move the switch to CHARGE or DISCHARGE first.'); return; }
+  const V0 = +document.getElementById('V0').value;
+  points.push({t: simTime, V: Vcap, V0, mode: switchPos});
+  renderPoints();
+}
+
+function clearPoints() { points = []; renderPoints(); }
+
+function renderPoints() {
+  const tb = document.getElementById('dataBody');
+  if (points.length === 0) {
+    tb.innerHTML = '<tr><td colspan="5" style="color:#888; font-style:italic;">No recordings yet.</td></tr>';
+    return;
+  }
+  tb.innerHTML = points.map((p, i) => {
+    const ratio = p.V/p.V0;
+    let lnTerm;
+    if (p.mode === 'discharge' && p.V > 0.001) {
+      lnTerm = Math.log(p.V0/p.V).toFixed(3);
+    } else if (p.mode === 'charge' && p.V < p.V0 - 0.001) {
+      lnTerm = Math.log(p.V0/(p.V0-p.V)).toFixed(3) + ' (charge)';
+    } else {
+      lnTerm = '—';
+    }
+    return `<tr><td>${i+1}</td><td>${p.t.toFixed(3)}</td><td>${p.V.toFixed(3)}</td><td>${ratio.toFixed(3)}</td><td>${lnTerm}</td></tr>`;
+  }).join('');
+}
+
+// =================================================================
+// MAIN BENCH-VIEW DRAWING
+// =================================================================
+function draw() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  // Background — wood-grain bench
+  const bg = ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0, '#e8e0d0');
+  bg.addColorStop(1, '#d8d0c0');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,W,H);
+
+  // === MULTIMETER (top-right) ===
+  drawMultimeter(W - 200, 20, 180, 200);
+
+  // === BREADBOARD / circuit area (left-center area) ===
+  drawCircuit(20, 20, W - 220, H - 40);
+
+  // Title
+  ctx.fillStyle = '#1a3a7a';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('RC discharge bench (DMM in DCV mode)', 10, H - 10);
+}
+
+function drawMultimeter(x, y, w, h) {
+  // Body — orange-yellow Fluke-style
+  const bodyGrad = ctx.createLinearGradient(x, y, x, y+h);
+  bodyGrad.addColorStop(0, '#f5c64a');
+  bodyGrad.addColorStop(1, '#d6a82a');
+  ctx.fillStyle = bodyGrad;
+  ctx.strokeStyle = '#7a5a18'; ctx.lineWidth = 1.5;
+  roundRect(x, y, w, h, 10, true, true);
+
+  // Top label
+  ctx.fillStyle = '#1a2540';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('DIGITAL MULTIMETER', x + w/2, y + 14);
+
+  // LCD screen
+  const lcdX = x + 14, lcdY = y + 22, lcdW = w - 28, lcdH = 56;
+  const lcdGrad = ctx.createLinearGradient(lcdX, lcdY, lcdX, lcdY+lcdH);
+  lcdGrad.addColorStop(0, '#3a5040');
+  lcdGrad.addColorStop(1, '#5a7058');
+  ctx.fillStyle = lcdGrad;
+  roundRect(lcdX, lcdY, lcdW, lcdH, 4, true, false);
+  ctx.strokeStyle = '#222'; ctx.lineWidth = 1;
+  roundRect(lcdX, lcdY, lcdW, lcdH, 4, false, true);
+
+  // LCD reading
+  ctx.fillStyle = '#d6f0c8';
+  ctx.font = 'bold 26px Courier New, monospace';
+  ctx.textAlign = 'right';
+  let display;
+  if (switchPos === 'open' && Vcap < 0.001) {
+    display = '0.000';
+  } else {
+    display = Vcap.toFixed(3);
+  }
+  ctx.fillText(display, lcdX + lcdW - 10, lcdY + 38);
+  // Unit "V DC" small
+  ctx.font = 'bold 10px Courier New, monospace';
+  ctx.fillText('V  DC', lcdX + lcdW - 10, lcdY + 52);
+
+  // Range/mode tiny indicator
+  ctx.fillStyle = 'rgba(214,240,200,0.7)';
+  ctx.font = '9px Courier New, monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('AUTO', lcdX + 6, lcdY + 14);
+
+  // Selector dial below LCD
+  const dialCx = x + w/2;
+  const dialCy = y + h - 70;
+  const dialR = 32;
+  ctx.fillStyle = '#2a2a2e';
+  ctx.beginPath(); ctx.arc(dialCx, dialCy, dialR, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#1a1a1c'; ctx.lineWidth = 1;
+  ctx.stroke();
+  // Position indicator (pointing to "V DC")
+  ctx.fillStyle = '#f0c040';
+  ctx.beginPath();
+  ctx.moveTo(dialCx, dialCy - 4);
+  ctx.lineTo(dialCx + 4, dialCy + 4);
+  ctx.lineTo(dialCx, dialCy - dialR + 6);
+  ctx.lineTo(dialCx - 4, dialCy + 4);
+  ctx.closePath();
+  ctx.fill();
+  // Dial labels around the rim
+  const labels = [
+    {a: -Math.PI/2, t:'V⎓'}, // selected
+    {a: -Math.PI/4, t:'V~'},
+    {a: 0, t:'A'},
+    {a: Math.PI/4, t:'Ω'},
+    {a: Math.PI/2, t:'OFF'},
+    {a: 3*Math.PI/4, t:'mA'},
+    {a: Math.PI, t:'mV'},
+    {a: -3*Math.PI/4, t:'Hz'}
+  ];
+  ctx.fillStyle = '#1a2540';
+  ctx.font = 'bold 9px sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  labels.forEach(l => {
+    const lx = dialCx + Math.cos(l.a)*(dialR+10);
+    const ly = dialCy + Math.sin(l.a)*(dialR+10);
+    if (l.t === 'V⎓') {
+      ctx.fillStyle = '#7a1010';
+      ctx.font = 'bold 10px sans-serif';
+    } else {
+      ctx.fillStyle = '#1a2540';
+      ctx.font = 'bold 9px sans-serif';
+    }
+    ctx.fillText(l.t, lx, ly);
+  });
+  ctx.textBaseline = 'alphabetic';
+
+  // Test lead jacks (bottom)
+  const jackY = y + h - 14;
+  // COM (black)
+  ctx.fillStyle = '#1a1a1c';
+  ctx.beginPath(); ctx.arc(x + 30, jackY, 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '8px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('COM', x + 30, jackY + 14);
+  // V/Ω (red)
+  ctx.fillStyle = '#7a1010';
+  ctx.beginPath(); ctx.arc(x + w - 30, jackY, 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.fillText('V Ω', x + w - 30, jackY + 14);
+
+  // Store probe positions on the meter for wiring
+  window._meterRedX = x + w - 30; window._meterRedY = jackY;
+  window._meterBlackX = x + 30; window._meterBlackY = jackY;
+}
+
+function drawCircuit(x, y, w, h) {
+  // Breadboard background panel
+  ctx.fillStyle = '#f0f0e8';
+  ctx.strokeStyle = '#a09a8a'; ctx.lineWidth = 1;
+  roundRect(x, y, w, h, 6, true, true);
+
+  // Coordinates of main components on the board
+  const battX = x + 50, battY = y + h - 70;
+  const switchX = x + 150, switchY = y + 80;
+  const resX = x + 250, resY = y + 80;
+  const capX = x + w - 90, capY = y + h - 70;
+  const nodeTopY = y + 80;
+  const nodeBotY = y + h - 70;
+
+  // === BATTERY ===
+  // 9V style — drawn as a rectangle with terminals
+  ctx.fillStyle = '#3a55a0';
+  ctx.fillRect(battX - 22, battY - 25, 44, 50);
+  ctx.strokeStyle = '#1a2540'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(battX - 22, battY - 25, 44, 50);
+  // Top label
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText((+document.getElementById('V0').value).toFixed(1)+' V', battX, battY - 5);
+  ctx.font = '9px sans-serif';
+  ctx.fillText('BATTERY', battX, battY + 14);
+  // Terminals
+  ctx.fillStyle = '#c0c0c0';
+  ctx.fillRect(battX - 12, battY - 32, 6, 7);    // + terminal
+  ctx.fillRect(battX + 6, battY - 32, 6, 7);     // − terminal
+  ctx.fillStyle = '#1a2540';
+  ctx.font = 'bold 9px sans-serif';
+  ctx.fillText('+', battX - 9, battY - 25);
+  ctx.fillText('−', battX + 9, battY - 25);
+  const battPlusX = battX - 9, battPlusY = battY - 32;
+  const battMinusX = battX + 9, battMinusY = battY - 32;
+
+  // === SWITCH ===
+  drawSwitch(switchX, switchY);
+
+  // === RESISTOR ===
+  drawResistor(resX, resY);
+
+  // === CAPACITOR ===
+  drawCapacitor(capX, capY);
+
+  // === WIRING ===
+  // Reusable drawing helper
+  function wire(x1, y1, x2, y2, color = '#1a1a20', lw = 2) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+  function wireL(points, color = '#1a1a20', lw = 2) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+    ctx.stroke();
+  }
+
+  // Battery + → switch upper terminal (charge position)
+  // Switch has: pole at switchX,switchY+12; throw1 (charge) up-left at switchX-30,switchY-12; throw2 (discharge) up-right at switchX+30, switchY-12
+  // We'll route: batt+ → up → across to charge throw
+  const swPoleX = switchX, swPoleY = switchY + 12;
+  const swChargeX = switchX - 30, swChargeY = switchY - 12;
+  const swDischargeX = switchX + 30, swDischargeY = switchY - 12;
+
+  // Battery + up to top rail then to charge terminal
+  wireL([[battPlusX, battPlusY], [battPlusX, nodeTopY], [swChargeX, nodeTopY], [swChargeX, swChargeY]], '#cc2020', 2);
+  // Battery − to bottom rail running rightward (will meet capacitor's bottom terminal AND meter common as needed)
+  wireL([[battMinusX, battMinusY], [battMinusX, battMinusY - 8], [battMinusX + 30, battMinusY - 8], [battMinusX + 30, nodeBotY], [capX, nodeBotY]], '#1a1a20', 2);
+
+  // Switch pole → resistor (left lead)
+  const resLeftX = resX - 30, resLeftY = resY;
+  wireL([[swPoleX, swPoleY], [swPoleX, swPoleY + 14], [resLeftX, swPoleY + 14], [resLeftX, resLeftY]], '#1a1a20', 2);
+  // Resistor right lead → top of capacitor
+  const resRightX = resX + 30, resRightY = resY;
+  wireL([[resRightX, resRightY], [resRightX + 30, resRightY], [resRightX + 30, capY - 20], [capX, capY - 20]], '#1a1a20', 2);
+
+  // Discharge throw — connect back to bottom rail
+  // Wire from discharge terminal goes down then over to the bottom rail
+  wireL([[swDischargeX, swDischargeY], [swDischargeX, swDischargeY - 12], [swDischargeX + 80, swDischargeY - 12], [swDischargeX + 80, nodeBotY], [capX, nodeBotY]], '#1a1a20', 2);
+  // (this short-circuits the capacitor through R when switch is in discharge position. Actually the discharge loop is: cap top → R → switch pole → discharge throw → wire → cap bottom. Looks right.)
+
+  // === MULTIMETER LEADS ===
+  // Red lead: from meter red jack to TOP of capacitor (probing V across capacitor)
+  const meterRX = window._meterRedX, meterRY = window._meterRedY;
+  const meterBX = window._meterBlackX, meterBY = window._meterBlackY;
+  // Probe tip at top-cap node
+  const probeRedX = capX, probeRedY = capY - 24;
+  const probeBlkX = capX, probeBlkY = capY + 24;
+  // Curve red lead
+  ctx.strokeStyle = '#cc2020';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(meterRX, meterRY);
+  ctx.bezierCurveTo(meterRX, meterRY + 80, probeRedX + 60, probeRedY - 20, probeRedX, probeRedY);
+  ctx.stroke();
+  // black lead
+  ctx.strokeStyle = '#1a1a20';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(meterBX, meterBY);
+  ctx.bezierCurveTo(meterBX, meterBY + 80, probeBlkX - 30, probeBlkY + 30, probeBlkX, probeBlkY);
+  ctx.stroke();
+
+  // Probe tips (alligator clips)
+  drawClip(probeRedX, probeRedY, '#cc2020', 'top');
+  drawClip(probeBlkX, probeBlkY, '#1a1a20', 'bottom');
+
+  // === Current flow indicator (animated dots) ===
+  drawCurrentFlow(battPlusX, battPlusY, swPoleX, swPoleY,
+                  swChargeX, swChargeY, swDischargeX, swDischargeY,
+                  resLeftX, resY, resRightX, resY,
+                  capX, capY, battMinusX, battMinusY, x, y, w, h);
+
+  // === COMPONENT VALUE LABELS ===
+  ctx.fillStyle = '#1a2540';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  // Switch label
+  ctx.fillText(switchPos === 'charge' ? '◀ CHARGE' : (switchPos === 'discharge' ? 'DISCHARGE ▶' : '— OPEN —'),
+               switchX, switchY + 50);
+  // Resistor value
+  ctx.fillText('R = '+(+document.getElementById('R').value)+' kΩ', resX, resY + 32);
+  // Capacitor value
+  ctx.fillStyle = '#1a8a4a';
+  ctx.fillText('C = '+(+document.getElementById('C').value)+' μF', capX, capY + 50);
+  ctx.fillStyle = '#1a2540';
+
+  // Net node labels
+  ctx.fillStyle = '#5a6a85';
+  ctx.font = '9px sans-serif';
+  ctx.fillText('top rail', x + 30, nodeTopY - 5);
+  ctx.fillText('bottom rail (ground)', x + 80, nodeBotY + 14);
+
+  // Title strip
+  ctx.fillStyle = '#1a3a7a';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Two-position switch: CHARGE connects battery → R → C; DISCHARGE shorts R across C', x + 8, y + 14);
+}
+
+function drawSwitch(cx, cy) {
+  // Base — small block
+  ctx.fillStyle = '#d8d8e0';
+  ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 1.5;
+  ctx.fillRect(cx - 38, cy - 4, 76, 24);
+  ctx.strokeRect(cx - 38, cy - 4, 76, 24);
+
+  // Three terminals: charge (left), pole (middle bottom), discharge (right)
+  const swChargeX = cx - 30, swChargeY = cy - 12;
+  const swDischargeX = cx + 30, swDischargeY = cy - 12;
+  const swPoleX = cx, swPoleY = cy + 12;
+
+  // Terminal posts
+  [[swChargeX, swChargeY, '#2a5db0'], [swDischargeX, swDischargeY, '#d9544f'], [swPoleX, swPoleY, '#1a2540']].forEach(([px,py,col]) => {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#1a2540'; ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+
+  // Switch lever — pivots around pole, points to selected terminal
+  let tipX, tipY;
+  if (switchPos === 'charge') { tipX = swChargeX; tipY = swChargeY; }
+  else if (switchPos === 'discharge') { tipX = swDischargeX; tipY = swDischargeY; }
+  else {
+    // Open — point straight up
+    tipX = cx; tipY = cy - 16;
+  }
+  ctx.strokeStyle = '#3a4050';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(swPoleX, swPoleY);
+  ctx.lineTo(tipX, tipY);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+  // Tip ball
+  ctx.fillStyle = '#3a4050';
+  ctx.beginPath(); ctx.arc(tipX, tipY, 3, 0, Math.PI*2); ctx.fill();
+
+  // Label terminals
+  ctx.fillStyle = '#2a5db0';
+  ctx.font = '8px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('CHG', swChargeX - 5, swChargeY + 3);
+  ctx.fillStyle = '#d9544f';
+  ctx.textAlign = 'left';
+  ctx.fillText('DCH', swDischargeX + 5, swDischargeY + 3);
+}
+
+function drawResistor(cx, cy) {
+  // Body (beige cylinder with bands)
+  ctx.fillStyle = '#e8d8b8';
+  ctx.strokeStyle = '#5a4a20'; ctx.lineWidth = 1.5;
+  roundRect(cx - 25, cy - 10, 50, 20, 8, true, true);
+  // Color bands (orange-orange-orange-gold = 33k illustrative; we'll draw 4 bands generically)
+  const bands = ['#7a4a20', '#cc4040', '#3a5db0', '#d0c060'];
+  bands.forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.fillRect(cx - 18 + i*9, cy - 10, 4, 20);
+  });
+  // Leads
+  ctx.strokeStyle = '#a8a8a8';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx - 30, cy); ctx.lineTo(cx - 25, cy);
+  ctx.moveTo(cx + 25, cy); ctx.lineTo(cx + 30, cy);
+  ctx.stroke();
+}
+
+function drawCapacitor(cx, cy) {
+  // Electrolytic cap — cylinder with + marking on one side
+  // Top (lid)
+  ctx.fillStyle = '#5a8aa8';
+  ctx.fillRect(cx - 18, cy - 20, 36, 40);
+  ctx.strokeStyle = '#1a2540'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(cx - 18, cy - 20, 36, 40);
+  // Glossy top
+  ctx.fillStyle = '#7aaad0';
+  ctx.fillRect(cx - 18, cy - 20, 36, 4);
+  // Top vent (X mark on real caps)
+  ctx.strokeStyle = '#3a4050';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx - 6, cy - 18); ctx.lineTo(cx + 6, cy - 12);
+  ctx.moveTo(cx + 6, cy - 18); ctx.lineTo(cx - 6, cy - 12);
+  ctx.stroke();
+  // Negative stripe on the side
+  ctx.fillStyle = '#d0d0d8';
+  ctx.fillRect(cx + 12, cy - 16, 4, 30);
+  ctx.fillStyle = '#1a2540';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('−', cx + 14, cy);
+  // + sign on the other side
+  ctx.fillStyle = '#fff';
+  ctx.fillText('+', cx - 12, cy);
+
+  // Leads (top = +, bottom = −)
+  ctx.strokeStyle = '#a8a8a8';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 24); ctx.lineTo(cx, cy - 20);
+  ctx.moveTo(cx, cy + 20); ctx.lineTo(cx, cy + 24);
+  ctx.stroke();
+
+  // Charge level visualization — fill of dots representing stored charge
+  const V0 = +document.getElementById('V0').value;
+  const fillRatio = V0 > 0 ? Math.min(1, Vcap/V0) : 0;
+  if (fillRatio > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(cx - 16, cy - 18, 30, 36);
+    ctx.clip();
+    // Plus charges (top plate)
+    ctx.fillStyle = `rgba(217, 84, 79, ${0.6 + 0.4*fillRatio})`;
+    const numCharges = Math.round(8*fillRatio);
+    for (let i = 0; i < numCharges; i++) {
+      const px = cx - 13 + (i%4)*7;
+      const py = cy - 16 + Math.floor(i/4)*5;
+      ctx.beginPath(); ctx.arc(px, py, 1.8, 0, Math.PI*2); ctx.fill();
+    }
+    // Minus charges (bottom plate)
+    ctx.fillStyle = `rgba(50, 90, 176, ${0.6 + 0.4*fillRatio})`;
+    for (let i = 0; i < numCharges; i++) {
+      const px = cx - 13 + (i%4)*7;
+      const py = cy + 12 - Math.floor(i/4)*5;
+      ctx.beginPath(); ctx.arc(px, py, 1.8, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function drawClip(cx, cy, color, side) {
+  // Draw a small alligator clip
+  ctx.fillStyle = color;
+  ctx.strokeStyle = '#1a2540';
+  ctx.lineWidth = 1;
+  if (side === 'top') {
+    ctx.fillRect(cx - 8, cy - 6, 16, 6);
+    ctx.strokeRect(cx - 8, cy - 6, 16, 6);
+    // teeth
+    ctx.beginPath();
+    ctx.moveTo(cx - 8, cy);
+    ctx.lineTo(cx - 6, cy + 3);
+    ctx.lineTo(cx - 4, cy);
+    ctx.lineTo(cx - 2, cy + 3);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx + 2, cy + 3);
+    ctx.lineTo(cx + 4, cy);
+    ctx.lineTo(cx + 6, cy + 3);
+    ctx.lineTo(cx + 8, cy);
+    ctx.stroke();
+  } else {
+    ctx.fillRect(cx - 8, cy, 16, 6);
+    ctx.strokeRect(cx - 8, cy, 16, 6);
+    ctx.beginPath();
+    ctx.moveTo(cx - 8, cy);
+    ctx.lineTo(cx - 6, cy - 3);
+    ctx.lineTo(cx - 4, cy);
+    ctx.lineTo(cx - 2, cy - 3);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx + 2, cy - 3);
+    ctx.lineTo(cx + 4, cy);
+    ctx.lineTo(cx + 6, cy - 3);
+    ctx.lineTo(cx + 8, cy);
+    ctx.stroke();
+  }
+}
+
+function drawCurrentFlow(...args) {
+  // Animated dots showing current direction in the active loop
+  const V0 = +document.getElementById('V0').value;
+  const R = (+document.getElementById('R').value) * 1000;
+  const C = (+document.getElementById('C').value) * 1e-6;
+  const tau = R*C;
+  let iMag = 0;
+  if (switchPos === 'charge') {
+    iMag = (V0 - Vcap) / R;
+  } else if (switchPos === 'discharge') {
+    iMag = Vcap / R;
+  }
+  if (iMag < 1e-6) return;
+
+  // Brighter/faster when current is larger
+  const speedFactor = Math.max(0.2, Math.min(2, iMag*3000));
+  const t = performance.now()/1000;
+  const phase = (t * speedFactor) % 1;
+
+  ctx.fillStyle = '#f0b800';
+  // For each active path, draw a few moving dots
+  // Charge loop path waypoints
+  if (switchPos === 'charge') {
+    const path = chargeLoopPath();
+    drawDotsOnPath(path, phase, 6);
+  } else if (switchPos === 'discharge') {
+    const path = dischargeLoopPath();
+    drawDotsOnPath(path, phase, 6);
+  }
+}
+
+function chargeLoopPath() {
+  // Approximate charge loop: batt+ → top rail → swCharge → swPole → R → cap+ → cap− → bottom rail → batt−
+  // We'll just hard-code a few waypoints based on layout
+  const x0 = 20, y0 = 20, w = canvas.width - 220, h = canvas.height - 40;
+  const battX = x0 + 50, battY = y0 + h - 70;
+  const switchX = x0 + 150, switchY = y0 + 80;
+  const resX = x0 + 250, resY = y0 + 80;
+  const capX = x0 + w - 90, capY = y0 + h - 70;
+  const nodeTopY = y0 + 80;
+  const nodeBotY = y0 + h - 70;
+
+  return [
+    [battX - 9, battY - 32],          // batt+
+    [battX - 9, nodeTopY],
+    [switchX - 30, nodeTopY],
+    [switchX - 30, switchY - 12],     // sw charge
+    [switchX, switchY + 12],          // sw pole
+    [switchX, switchY + 26],
+    [resX - 30, switchY + 26],
+    [resX - 30, resY],
+    [resX + 30, resY],
+    [resX + 60, resY],
+    [resX + 60, capY - 20],
+    [capX, capY - 20],                // cap top
+    [capX, capY + 20],                // cap bottom
+    [capX, nodeBotY],
+    [battX + 9 + 30, nodeBotY],
+    [battX + 9 + 30, battY - 40],
+    [battX + 9, battY - 40],
+    [battX + 9, battY - 32]           // batt−
+  ];
+}
+
+function dischargeLoopPath() {
+  const x0 = 20, y0 = 20, w = canvas.width - 220, h = canvas.height - 40;
+  const switchX = x0 + 150, switchY = y0 + 80;
+  const resX = x0 + 250, resY = y0 + 80;
+  const capX = x0 + w - 90, capY = y0 + h - 70;
+  const nodeBotY = y0 + h - 70;
+
+  // discharge loop: cap top → wire → R → switch pole → switch dch terminal → wire down → bottom rail → cap bottom
+  return [
+    [capX, capY - 20],
+    [resX + 60, capY - 20],
+    [resX + 60, resY],
+    [resX + 30, resY],
+    [resX - 30, resY],
+    [resX - 30, switchY + 26],
+    [switchX, switchY + 26],
+    [switchX, switchY + 12],          // pole
+    [switchX + 30, switchY - 12],     // dch
+    [switchX + 30, switchY - 24],
+    [switchX + 110, switchY - 24],
+    [switchX + 110, nodeBotY],
+    [capX, nodeBotY],
+    [capX, capY + 20]
+  ];
+}
+
+function drawDotsOnPath(path, phase, numDots) {
+  // Compute total length
+  const segLens = [];
+  let total = 0;
+  for (let i = 0; i < path.length-1; i++) {
+    const dx = path[i+1][0] - path[i][0], dy = path[i+1][1] - path[i][1];
+    const L = Math.hypot(dx, dy);
+    segLens.push(L);
+    total += L;
+  }
+  for (let d = 0; d < numDots; d++) {
+    const fraction = ((phase + d/numDots) % 1) * total;
+    let acc = 0;
+    for (let i = 0; i < path.length-1; i++) {
+      if (acc + segLens[i] >= fraction) {
+        const f = (fraction - acc) / segLens[i];
+        const x = path[i][0] + (path[i+1][0]-path[i][0])*f;
+        const y = path[i][1] + (path[i+1][1]-path[i][1])*f;
+        ctx.fillStyle = '#f0b800';
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, Math.PI*2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(240,184,0,0.4)';
+        ctx.beginPath();
+        ctx.arc(x, y, 6, 0, Math.PI*2);
+        ctx.stroke();
+        break;
+      }
+      acc += segLens[i];
+    }
+  }
+}
+
+function roundRect(x, y, w, h, r, fill, stroke) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+  if (fill) ctx.fill();
+  if (stroke) ctx.stroke();
+}
+
+// =================================================================
+// TRACE PLOT
+// =================================================================
+function drawTrace() {
+  const W = trace.width, H = trace.height;
+  tctx.clearRect(0,0,W,H);
+  tctx.fillStyle = '#fafbfd';
+  tctx.fillRect(0,0,W,H);
+  tctx.strokeStyle = '#888';
+  tctx.lineWidth = 1;
+  tctx.strokeRect(20, 20, W-40, H-40);
+
+  const V0 = +document.getElementById('V0').value;
+  const R = (+document.getElementById('R').value) * 1000;
+  const C = (+document.getElementById('C').value) * 1e-6;
+  const tau = R*C;
+
+  // Determine time axis: scale to most recent 5τ or 5 s, whichever smaller
+  const tMax = Math.max(simTime, 0.5*tau, 1);
+  const xAt = (t) => 20 + (t/tMax) * (W-40);
+  const yAt = (V) => H - 20 - (V/V0) * (H-40);
+
+  // Gridlines
+  tctx.strokeStyle = '#e8edf5';
+  tctx.lineWidth = 1;
+  for (let i = 1; i < 5; i++) {
+    const v = (i/5)*V0;
+    tctx.beginPath();
+    tctx.moveTo(20, yAt(v)); tctx.lineTo(W-20, yAt(v));
+    tctx.stroke();
+  }
+  // Axis labels
+  tctx.fillStyle = '#5a6a85';
+  tctx.font = '10px sans-serif';
+  tctx.textAlign = 'right';
+  tctx.fillText('V₀ ('+V0.toFixed(1)+'V)', 18, yAt(V0)+3);
+  tctx.fillText('V₀/2', 18, yAt(V0/2)+3);
+  tctx.fillText('V₀/e', 18, yAt(V0/Math.E)+3);
+  tctx.fillText('0', 18, yAt(0)+3);
+  tctx.textAlign = 'center';
+  tctx.fillText('t = 0', 20, H-6);
+  tctx.fillText('t = '+tMax.toFixed(2)+' s', W-20, H-6);
+
+  // Reference line at V/e
+  tctx.setLineDash([4,3]);
+  tctx.strokeStyle = '#a8b0c0';
+  tctx.beginPath();
+  tctx.moveTo(20, yAt(V0/Math.E)); tctx.lineTo(W-20, yAt(V0/Math.E));
+  tctx.stroke();
+  tctx.setLineDash([]);
+
+  // Plot trace
+  if (traceData.length > 1) {
+    tctx.strokeStyle = switchPos === 'charge' ? '#1a8a4a' : '#d9544f';
+    tctx.lineWidth = 2;
+    tctx.beginPath();
+    tctx.moveTo(xAt(traceData[0].t), yAt(traceData[0].V));
+    for (let i = 1; i < traceData.length; i++) {
+      tctx.lineTo(xAt(traceData[i].t), yAt(traceData[i].V));
+    }
+    tctx.stroke();
+  }
+
+  // Plot recorded points
+  points.forEach(p => {
+    if (p.t > tMax) return; // outside current axis
+    tctx.fillStyle = '#1a3a7a';
+    tctx.strokeStyle = '#fff'; tctx.lineWidth = 2;
+    tctx.beginPath();
+    tctx.arc(xAt(p.t), yAt(p.V), 5, 0, Math.PI*2);
+    tctx.fill(); tctx.stroke();
+  });
+
+  // Mode label
+  tctx.fillStyle = switchPos === 'charge' ? '#1a8a4a' : (switchPos === 'discharge' ? '#d9544f' : '#5a6a85');
+  tctx.font = 'bold 11px sans-serif';
+  tctx.textAlign = 'left';
+  tctx.fillText(switchPos === 'charge' ? '▲ CHARGING — V → V₀' :
+                (switchPos === 'discharge' ? '▼ DISCHARGING — V → 0' : '— SWITCH OPEN —'),
+                28, 14);
+  tctx.fillStyle = '#5a6a85';
+  tctx.font = '10px sans-serif';
+  tctx.textAlign = 'right';
+  tctx.fillText('τ = RC = '+tau.toFixed(3)+' s', W-22, 14);
+}
+
+ids.forEach(id => document.getElementById(id).addEventListener('input', () => { update(); draw(); drawTrace(); }));
+update();
+draw();
+drawTrace();
+// Start the animation loop so it draws even when idle (for animated current dots)
+requestAnimationFrame(loop);
+
+// =========================================================
+// PhysiLab Mission System for Lab 4
+// =========================================================
+const missions = [
+  { id: 1, title: "Mission 1: Set up the bench",
+    desc: "Set V₀ = 10.0 V, R = 10 kΩ, C = 100 μF. Verify the readout shows τ = 1.00 s.",
+    check: () => near(V0Val(),10,0.25) && near(RVal(),10,0.5) && near(CVal(),100,5) },
+  { id: 2, title: "Mission 2: Charge the capacitor",
+    desc: "Click ⬆ CHARGE. Wait until the LCD reads near V₀ (within 0.5 V of 10 V).",
+    check: () => Vcap >= 9.5 && (switchPos === 'charge' || lastChargedHigh) },
+  { id: 3, title: "Mission 3: Discharge the capacitor",
+    desc: "Click ⬇ DISCHARGE. The voltage will start dropping exponentially.",
+    check: () => switchPos === 'discharge' || dischargeWasActivated },
+  { id: 4, title: "Mission 4: Record at t ≈ 1τ (1.0 s)",
+    desc: "Watch the LCD. When the timer hits about 1.0 s (V ≈ 3.68 V), click “Record at this t”. Expected V/V₀ ≈ 0.368.",
+    check: () => points.some(p => p.mode === 'discharge' && Math.abs(p.t - 1.0) < 0.30) },
+  { id: 5, title: "Mission 5: Record at t ≈ 2τ (2.0 s)",
+    desc: "At about t = 2.0 s (V ≈ 1.35 V), click “Record at this t” again. Expected V/V₀ ≈ 0.135.",
+    check: () => points.some(p => p.mode === 'discharge' && Math.abs(p.t - 2.0) < 0.30) },
+  { id: 6, title: "Mission 6: Record at t ≈ 3τ (3.0 s)",
+    desc: "At about t = 3.0 s (V ≈ 0.50 V), click “Record at this t” one more time. Expected V/V₀ ≈ 0.050.",
+    check: () => points.some(p => p.mode === 'discharge' && Math.abs(p.t - 3.0) < 0.30) },
+  { id: 7, title: "Mission 7: Try a slower decay (R = 20 kΩ)",
+    desc: "Reset the sim, change R to 20 kΩ (keep C = 100 μF). Now τ = 2.00 s. Charge then discharge to see the decay take twice as long.",
+    check: () => near(RVal(),20,0.5) && near(CVal(),100,5) && rTwentyKDischargeSeen },
+];
+
+// Track flags that the simulator state machine doesn't carry directly
+let lastChargedHigh = false;       // Vcap reached >= 9.5 V at some point
+let dischargeWasActivated = false; // user has clicked DISCHARGE at least once
+let rTwentyKDischargeSeen = false; // user has run a discharge with R = 20 kΩ
+
+let currentMission = 0;
+let missionDone = new Array(7).fill(false);
+
+function V0Val() { return +document.getElementById('V0').value; }
+function RVal()  { return +document.getElementById('R').value; }
+function CVal()  { return +document.getElementById('C').value; }
+function near(actual, target, tol) { return Math.abs(actual - target) <= tol; }
+
+// Hook into the existing setSwitch and loop to track state changes.
+const _origSetSwitch = setSwitch;
+setSwitch = function(pos) {
+  _origSetSwitch(pos);
+  if (pos === 'discharge') {
+    dischargeWasActivated = true;
+    // If R is at 20 kΩ when discharge is activated, mark the M7 check
+    if (RVal() === 20) rTwentyKDischargeSeen = true;
+  }
+};
+
+// Continuously watch Vcap (every 250 ms) so we know if it ever reached near V₀
+setInterval(() => {
+  if (Vcap >= V0Val() - 0.5) lastChargedHigh = true;
+}, 250);
+
+function renderMissions() {
+  const ul = document.getElementById('missionList');
+  ul.innerHTML = missions.map((m, i) => {
+    const cls = missionDone[i] ? 'done' : (i === currentMission ? 'active' : '');
+    const dot = missionDone[i] ? '✓' : (i + 1);
+    return `<li class="${cls}"><span class="mission-dot">${dot}</span><div><b>${m.title}</b><br><span style="opacity:0.85;">${m.desc}</span></div></li>`;
+  }).join('');
+  const done = missionDone.filter(x => x).length;
+  document.getElementById('missionProgress').textContent = `${done} / 7 complete`;
+}
+
+function checkMission() {
+  const status = document.getElementById('missionStatus');
+  if (currentMission >= missions.length) {
+    status.textContent = '✨ All missions complete! Great work.';
+    status.className = 'mission-status ok';
+    return;
+  }
+  const m = missions[currentMission];
+  if (m.check()) {
+    missionDone[currentMission] = true;
+    currentMission++;
+    if (currentMission >= missions.length) {
+      status.textContent = '✨ All 7 missions complete — you are ready for the analysis questions!';
+      status.className = 'mission-status ok';
+    } else {
+      status.textContent = `✓ Mission ${m.id} complete! Now: ${missions[currentMission].title}`;
+      status.className = 'mission-status ok';
+    }
+  } else {
+    status.textContent = '✗ Not complete yet. Re-read the mission, perform the action, then check again.';
+    status.className = 'mission-status fail';
+  }
+  renderMissions();
+}
+
+function resetMissions() {
+  currentMission = 0;
+  missionDone = new Array(7).fill(false);
+  lastChargedHigh = false;
+  dischargeWasActivated = false;
+  rTwentyKDischargeSeen = false;
+  const status = document.getElementById('missionStatus');
+  status.textContent = 'Follow each step in order. Set sliders, charge, discharge, record at the right times.';
+  status.className = 'mission-status';
+  renderMissions();
+}
+
+renderMissions();
+
+</script>
+</body>
+</html>

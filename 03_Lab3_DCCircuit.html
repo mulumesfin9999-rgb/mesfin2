@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DC Circuit — PHYS 102</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0; padding: 16px; background: #f4f6fa; color: #1a2540; }
+  h1 { margin: 0 0 4px 0; font-size: 22px; color: #1a3a7a; }
+  .subtitle { color: #5a6a85; font-size: 14px; margin-bottom: 16px; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .card { background: white; border-radius: 10px; padding: 16px; margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .grid { display: grid; gap: 16px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr !important; } }
+  .section-title { font-size: 16px; font-weight: 700; color: #1a3a7a;
+    margin-bottom: 8px; padding-bottom: 6px; border-bottom: 2px solid #d9e2f3; }
+  .info { background: #fff8e1; border-left: 3px solid #f0b800;
+    padding: 10px 12px; border-radius: 6px; font-size: 13px;
+    margin-bottom: 12px; color: #5a4a00; }
+  .help { background: #f0f7ff; border-left: 3px solid #2a5db0;
+    padding: 10px 12px; border-radius: 6px; font-size: 13px;
+    margin: 12px 0; color: #1a3a7a; }
+  .controls { display: grid; gap: 12px; margin-bottom: 12px; }
+  .control { display: flex; flex-direction: column; }
+  .control label { font-size: 13px; font-weight: 600; color: #1a3a7a;
+    margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .control .value { font-family: monospace; color: #2a5db0; font-weight: 700; }
+  input[type="range"] { width: 100%; accent-color: #2a5db0; }
+  select { padding: 6px 8px; border-radius: 6px; border: 1px solid #d8dde8;
+    font-size: 13px; width: 100%; }
+  button { padding: 8px 16px; border: none; border-radius: 6px;
+    font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  button.primary { background: #2a5db0; color: white; }
+  button.primary:hover { background: #1a4590; }
+  button.secondary { background: #e0e6f0; color: #1a3a7a; }
+  button.secondary:hover { background: #c8d2e4; }
+  button.danger { background: #d9544f; color: white; }
+  button.danger:hover { background: #b53a35; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .button-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  canvas { width: 100%; height: auto; border: 1px solid #d8dde8;
+    border-radius: 6px; background: white; display: block; }
+  .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px; margin-top: 12px; }
+  .readout { background: #f4f6fa; padding: 8px 10px; border-radius: 6px;
+    border-left: 3px solid #2a5db0; }
+  .readout .label { font-size: 11px; color: #5a6a85;
+    text-transform: uppercase; letter-spacing: 0.5px; }
+  .readout .num { font-family: monospace; font-size: 16px; font-weight: 700; color: #1a2540; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th, td { padding: 6px 8px; border: 1px solid #d8dde8;
+    text-align: center; font-family: monospace; }
+  th { background: #d9e2f3; color: #1a3a7a; font-weight: 700; }
+  tr:nth-child(even) td { background: #f8fafd; }
+  .stats-box { background: #e8f4ff; border: 1px solid #b8daf0;
+    border-radius: 6px; padding: 12px; margin-top: 12px; }
+
+  /* PhysiLab header band */
+  .header { background: linear-gradient(135deg, #14306b 0%, #1f4ea8 100%);
+    color: white; padding: 18px 24px; border-radius: 14px;
+    margin-bottom: 16px; box-shadow: 0 2px 8px rgba(20,48,107,0.25);
+    border-bottom: 4px solid #d97706; }
+  .header-row { display: flex; align-items: center; gap: 14px; }
+  .logo-box { width: 52px; height: 52px;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; }
+  .h-tag { font-size: 11px; letter-spacing: 1.6px; opacity: 0.85;
+    font-weight: 600; color: #bcd0f0; }
+  .h-title { margin: 2px 0 0 0; color: white; font-size: 22px;
+    font-weight: 700; letter-spacing: -0.3px; }
+  .h-sub { margin-top: 4px; opacity: 0.88; font-size: 13px;
+    color: white; max-width: 720px; }
+
+  /* Mission panel */
+  .mission-card { background: white; border-radius: 10px; padding: 16px;
+    margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border-left: 4px solid #d97706; }
+  .mission-header { display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 10px; }
+  .mission-header h3 { margin: 0; color: #14306b; font-size: 16px; }
+  .mission-progress { font-size: 12px; color: #5a6a85; font-weight: 600; }
+  .mission-list { list-style: none; padding: 0; margin: 0; }
+  .mission-list li { padding: 8px 12px; border-radius: 6px;
+    background: #f4f6fa; margin-bottom: 6px; font-size: 13px;
+    color: #5a6a85; transition: all 0.15s;
+    display: flex; align-items: flex-start; gap: 10px; }
+  .mission-list li.active { background: #fff3e0; color: #14306b;
+    border-left: 3px solid #d97706; font-weight: 600; }
+  .mission-list li.done { background: #e8f5e8; color: #15803D;
+    text-decoration: line-through; }
+  .mission-dot { width: 14px; height: 14px; border-radius: 50%;
+    background: #d8dde8; flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: white; font-weight: 700; }
+  .mission-list li.active .mission-dot { background: #d97706; }
+  .mission-list li.done .mission-dot { background: #15803D; }
+  .mission-check-row { margin-top: 10px; display: flex; gap: 8px;
+    align-items: center; }
+  .mission-status { font-size: 12px; padding: 4px 10px; border-radius: 4px;
+    background: #f4f6fa; color: #5a6a85; }
+  .mission-status.ok { background: #e8f5e8; color: #15803D; }
+  .mission-status.fail { background: #fbe9e7; color: #c0392b; }
+  .mission-section-label { font-weight: 700; color: #14306b; font-size: 12px;
+    margin-top: 8px; margin-bottom: 4px; padding: 4px 10px;
+    background: #d9e2f3; border-radius: 4px; letter-spacing: 0.5px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-row">
+      <div class="logo-box">
+        <svg viewBox="0 0 48 44" width="40" height="36" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 8 36 Q 24 6 40 36" fill="none" stroke="#fef3c7" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="40" cy="36" r="3.6" fill="#f59e0b"/>
+          <rect x="6" y="36" width="6" height="4" rx="1" fill="#f59e0b"/>
+        </svg>
+      </div>
+      <div>
+        <div class="h-tag">PHYSILAB &middot; VIRTUAL PHYSICS SERIES</div>
+        <h1 class="h-title">Lab 3 &mdash; Simple DC Circuit</h1>
+        <div class="h-sub">PHYS 102 Electricity, Magnetism &amp; Optics &nbsp;&middot;&nbsp; Vary V&#8320;, R&#8321;, R&#8322; on a bench circuit. Switch between SERIES and PARALLEL configurations. Verify V = IR for series total and parallel combinations &mdash; analysis goes on your lab worksheet.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="info">
+      A bench DC circuit with a battery, two resistors, an ammeter (in series), and a voltmeter (across the load). Switch between SERIES and PARALLEL connections of R&#8321; and R&#8322;. Vary the supply voltage with the slider and read I and V on the meters. Verify V = IR<sub>eq</sub>, where R<sub>series</sub> = R&#8321;+R&#8322; and R<sub>parallel</sub> = R&#8321;R&#8322;/(R&#8321;+R&#8322;).
+    </div>
+  </div>
+
+  <!-- Mission Panel -->
+  <div class="mission-card">
+    <div class="mission-header">
+      <h3>&#127919; Your Mission &mdash; Nine Trials (Part A: Ohm&#39;s law &middot; Part B: Series &amp; Parallel)</h3>
+      <div class="mission-progress" id="missionProgress">0 / 9 complete</div>
+    </div>
+    <ul class="mission-list" id="missionList"></ul>
+    <div class="mission-check-row">
+      <button class="primary" onclick="checkMission()">&#10003; Check current mission</button>
+      <button class="secondary" onclick="resetMissions()">&#8635; Reset missions</button>
+      <span class="mission-status" id="missionStatus">Set the controls per the active mission, click Record Reading, then check.</span>
+    </div>
+  </div>
+
+
+  <div class="grid" style="grid-template-columns: 320px 1fr;">
+    <div class="card">
+      <div class="section-title">Power Supply & Components</div>
+      <div class="control"><label>Supply V₀ <span class="value" id="V0Val">9.0 V</span></label>
+        <input type="range" id="V0" min="1" max="15" step="0.5" value="9"></div>
+      <div class="control"><label>R₁ <span class="value" id="R1Val">100 Ω</span></label>
+        <input type="range" id="R1" min="20" max="500" step="10" value="100"></div>
+      <div class="control"><label>R₂ <span class="value" id="R2Val">200 Ω</span></label>
+        <input type="range" id="R2" min="20" max="500" step="10" value="200"></div>
+
+      <div style="margin-top:10px; padding:8px; background:#f4f6fa; border-radius:6px;">
+        <div style="font-weight:700; color:#1a3a7a; margin-bottom:6px;">Circuit Configuration</div>
+        <label style="display:block; padding:4px;"><input type="radio" name="cfg" value="series" checked> SERIES (R₁ then R₂)</label>
+        <label style="display:block; padding:4px;"><input type="radio" name="cfg" value="parallel"> PARALLEL (R₁ ‖ R₂)</label>
+      </div>
+
+      <div class="readouts" style="margin-top:10px;">
+        <div class="readout"><div class="label">R<sub>eq</sub></div><div class="num" id="Req">— Ω</div></div>
+        <div class="readout" style="border-left-color:#1a8a4a;"><div class="label">Predicted I = V/R<sub>eq</sub></div><div class="num" id="iPred">— mA</div></div>
+        <div class="readout" style="border-left-color:#d9544f;"><div class="label">Power P = V·I</div><div class="num" id="power">— W</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">🔬 Bench Setup</div>
+      <canvas id="canvas" width="700" height="460"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">📋 Trials</div>
+    <div class="button-row" style="margin-bottom:8px;">
+      <button class="primary" onclick="record()">📝 Record Reading</button>
+      <button class="secondary" onclick="clearTrials()">🗑 Clear</button>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>Config</th><th>V₀ (V)</th><th>R₁ (Ω)</th><th>R₂ (Ω)</th><th>R<sub>eq</sub> (Ω)</th><th>I measured (mA)</th><th>I predicted (mA)</th></tr></thead>
+      <tbody id="dataBody"><tr><td colspan="8" style="color:#888; font-style:italic;">No readings yet.</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+// bench_components.js — shared equipment drawing for realistic-bench-style PHYS 102 sims
+// Inject into a sim by inlining (these are functions, not a module — kept browser-compatible)
+
+// ============================================================
+// All functions take a 2D context "ctx" plus position/parameters
+// Used by: Lab 2, 3, 4, 6, 13, 16, 17, 18, 19 (mixed)
+// ============================================================
+
+// Fluke-style yellow digital multimeter
+// reading: string to display on LCD
+// mode: 'V_DC' | 'V_AC' | 'A' | 'OHM' | 'mA'
+// units: string under reading e.g. 'V  DC'
+function drawMultimeter(ctx, x, y, w, h, reading, units, mode = 'V_DC') {
+  // Body
+  const bodyGrad = ctx.createLinearGradient(x, y, x, y+h);
+  bodyGrad.addColorStop(0, '#f5c64a');
+  bodyGrad.addColorStop(1, '#d6a82a');
+  ctx.fillStyle = bodyGrad;
+  ctx.strokeStyle = '#7a5a18'; ctx.lineWidth = 1.5;
+  roundRectPath(ctx, x, y, w, h, 10); ctx.fill(); ctx.stroke();
+
+  // Top label
+  ctx.fillStyle = '#1a2540';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('DIGITAL MULTIMETER', x + w/2, y + 14);
+
+  // LCD
+  const lcdX = x + 14, lcdY = y + 22, lcdW = w - 28, lcdH = 56;
+  const lcdGrad = ctx.createLinearGradient(lcdX, lcdY, lcdX, lcdY+lcdH);
+  lcdGrad.addColorStop(0, '#3a5040');
+  lcdGrad.addColorStop(1, '#5a7058');
+  ctx.fillStyle = lcdGrad;
+  roundRectPath(ctx, lcdX, lcdY, lcdW, lcdH, 4); ctx.fill();
+  ctx.strokeStyle = '#222'; ctx.lineWidth = 1;
+  roundRectPath(ctx, lcdX, lcdY, lcdW, lcdH, 4); ctx.stroke();
+
+  ctx.fillStyle = '#d6f0c8';
+  ctx.font = 'bold 26px Courier New, monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText(reading, lcdX + lcdW - 10, lcdY + 38);
+  ctx.font = 'bold 10px Courier New, monospace';
+  ctx.fillText(units, lcdX + lcdW - 10, lcdY + 52);
+  ctx.fillStyle = 'rgba(214,240,200,0.7)';
+  ctx.font = '9px Courier New, monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('AUTO', lcdX + 6, lcdY + 14);
+
+  // Selector dial
+  const dialCx = x + w/2;
+  const dialCy = y + h - 70;
+  const dialR = 32;
+  ctx.fillStyle = '#2a2a2e';
+  ctx.beginPath(); ctx.arc(dialCx, dialCy, dialR, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#1a1a1c'; ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Determine selected angle from mode
+  const modeAng = { V_DC: -Math.PI/2, V_AC: -Math.PI/4, A: 0, OHM: Math.PI/4, OFF: Math.PI/2, mA: 3*Math.PI/4, mV: Math.PI, Hz: -3*Math.PI/4 };
+  const selAng = modeAng[mode] || -Math.PI/2;
+  ctx.save();
+  ctx.translate(dialCx, dialCy);
+  ctx.rotate(selAng + Math.PI/2);
+  ctx.fillStyle = '#f0c040';
+  ctx.beginPath();
+  ctx.moveTo(0, -4);
+  ctx.lineTo(4, 4);
+  ctx.lineTo(0, -dialR + 6);
+  ctx.lineTo(-4, 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Dial labels
+  const labels = [
+    {a: -Math.PI/2, t:'V⎓', selKey:'V_DC'},
+    {a: -Math.PI/4, t:'V~', selKey:'V_AC'},
+    {a: 0, t:'A', selKey:'A'},
+    {a: Math.PI/4, t:'Ω', selKey:'OHM'},
+    {a: Math.PI/2, t:'OFF', selKey:'OFF'},
+    {a: 3*Math.PI/4, t:'mA', selKey:'mA'},
+    {a: Math.PI, t:'mV', selKey:'mV'},
+    {a: -3*Math.PI/4, t:'Hz', selKey:'Hz'}
+  ];
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  labels.forEach(l => {
+    const lx = dialCx + Math.cos(l.a)*(dialR+10);
+    const ly = dialCy + Math.sin(l.a)*(dialR+10);
+    if (l.selKey === mode) {
+      ctx.fillStyle = '#7a1010';
+      ctx.font = 'bold 10px sans-serif';
+    } else {
+      ctx.fillStyle = '#1a2540';
+      ctx.font = 'bold 9px sans-serif';
+    }
+    ctx.fillText(l.t, lx, ly);
+  });
+  ctx.textBaseline = 'alphabetic';
+
+  // Test lead jacks
+  const jackY = y + h - 14;
+  ctx.fillStyle = '#1a1a1c';
+  ctx.beginPath(); ctx.arc(x + 30, jackY, 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '8px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('COM', x + 30, jackY + 14);
+  ctx.fillStyle = '#7a1010';
+  ctx.beginPath(); ctx.arc(x + w - 30, jackY, 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.fillText('V Ω', x + w - 30, jackY + 14);
+
+  return { redX: x + w - 30, redY: jackY, blackX: x + 30, blackY: jackY };
+}
+
+// Battery — rectangular block with terminals
+function drawBattery(ctx, cx, cy, voltage, label = 'BATTERY') {
+  ctx.fillStyle = '#3a55a0';
+  ctx.fillRect(cx - 22, cy - 25, 44, 50);
+  ctx.strokeStyle = '#1a2540'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(cx - 22, cy - 25, 44, 50);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(voltage.toFixed(1)+' V', cx, cy - 5);
+  ctx.font = '9px sans-serif';
+  ctx.fillText(label, cx, cy + 14);
+  ctx.fillStyle = '#c0c0c0';
+  ctx.fillRect(cx - 12, cy - 32, 6, 7);
+  ctx.fillRect(cx + 6, cy - 32, 6, 7);
+  ctx.fillStyle = '#1a2540';
+  ctx.font = 'bold 9px sans-serif';
+  ctx.fillText('+', cx - 9, cy - 25);
+  ctx.fillText('−', cx + 9, cy - 25);
+  return { plusX: cx - 9, plusY: cy - 32, minusX: cx + 9, minusY: cy - 32 };
+}
+
+// Resistor — beige cylinder with color bands
+function drawResistor(ctx, cx, cy, horizontal = true) {
+  const w = 50, h = 20;
+  const x = cx - w/2, y = cy - h/2;
+  // Body
+  ctx.fillStyle = '#e8d8b8';
+  ctx.strokeStyle = '#5a4a20'; ctx.lineWidth = 1.5;
+  if (horizontal) {
+    roundRectPath(ctx, x, y, w, h, 8); ctx.fill(); ctx.stroke();
+    const bands = ['#7a4a20', '#cc4040', '#3a5db0', '#d0c060'];
+    bands.forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(x + 7 + i*9, y, 4, h);
+    });
+    ctx.strokeStyle = '#a8a8a8'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x - 5, cy); ctx.lineTo(x, cy);
+    ctx.moveTo(x + w, cy); ctx.lineTo(x + w + 5, cy);
+    ctx.stroke();
+    return { leftX: x - 5, leftY: cy, rightX: x + w + 5, rightY: cy };
+  } else {
+    // vertical
+    roundRectPath(ctx, cx - h/2, cy - w/2, h, w, 8); ctx.fill(); ctx.stroke();
+    const bands = ['#7a4a20', '#cc4040', '#3a5db0', '#d0c060'];
+    bands.forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(cx - h/2, cy - w/2 + 7 + i*9, h, 4);
+    });
+    ctx.strokeStyle = '#a8a8a8'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - w/2 - 5); ctx.lineTo(cx, cy - w/2);
+    ctx.moveTo(cx, cy + w/2); ctx.lineTo(cx, cy + w/2 + 5);
+    ctx.stroke();
+    return { topX: cx, topY: cy - w/2 - 5, botX: cx, botY: cy + w/2 + 5 };
+  }
+}
+
+// Capacitor (electrolytic, polarized)
+function drawCapacitor(ctx, cx, cy, fillRatio = 0) {
+  ctx.fillStyle = '#5a8aa8';
+  ctx.fillRect(cx - 18, cy - 20, 36, 40);
+  ctx.strokeStyle = '#1a2540'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(cx - 18, cy - 20, 36, 40);
+  ctx.fillStyle = '#7aaad0';
+  ctx.fillRect(cx - 18, cy - 20, 36, 4);
+  ctx.strokeStyle = '#3a4050'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx - 6, cy - 18); ctx.lineTo(cx + 6, cy - 12);
+  ctx.moveTo(cx + 6, cy - 18); ctx.lineTo(cx - 6, cy - 12);
+  ctx.stroke();
+  ctx.fillStyle = '#d0d0d8';
+  ctx.fillRect(cx + 12, cy - 16, 4, 30);
+  ctx.fillStyle = '#1a2540';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('−', cx + 14, cy);
+  ctx.fillStyle = '#fff';
+  ctx.fillText('+', cx - 12, cy);
+  ctx.strokeStyle = '#a8a8a8'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 24); ctx.lineTo(cx, cy - 20);
+  ctx.moveTo(cx, cy + 20); ctx.lineTo(cx, cy + 24);
+  ctx.stroke();
+  if (fillRatio > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(cx - 16, cy - 18, 30, 36);
+    ctx.clip();
+    ctx.fillStyle = `rgba(217, 84, 79, ${0.6 + 0.4*fillRatio})`;
+    const n = Math.round(8*fillRatio);
+    for (let i = 0; i < n; i++) {
+      const px = cx - 13 + (i%4)*7;
+      const py = cy - 16 + Math.floor(i/4)*5;
+      ctx.beginPath(); ctx.arc(px, py, 1.8, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle = `rgba(50, 90, 176, ${0.6 + 0.4*fillRatio})`;
+    for (let i = 0; i < n; i++) {
+      const px = cx - 13 + (i%4)*7;
+      const py = cy + 12 - Math.floor(i/4)*5;
+      ctx.beginPath(); ctx.arc(px, py, 1.8, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  return { topX: cx, topY: cy - 24, botX: cx, botY: cy + 24 };
+}
+
+// AC source — circle with sine wave
+function drawACSource(ctx, cx, cy, label = 'AC') {
+  ctx.fillStyle = '#fff';
+  ctx.strokeStyle = '#3a4a6a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#2a5db0'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 0; i < 18; i++) {
+    const px = cx - 10 + i, py = cy + Math.sin(i/3)*4;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.fillStyle = '#2a5db0';
+  ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(label, cx, cy + 30);
+  return { topY: cy - 18, botY: cy + 18, x: cx };
+}
+
+// Two-position toggle switch with three terminals
+// switchPos: 'open' | 'left' | 'right'
+function drawTwoPosSwitch(ctx, cx, cy, switchPos, leftLabel = '1', rightLabel = '2') {
+  ctx.fillStyle = '#d8d8e0';
+  ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 1.5;
+  ctx.fillRect(cx - 38, cy - 4, 76, 24);
+  ctx.strokeRect(cx - 38, cy - 4, 76, 24);
+  const leftX = cx - 30, leftY = cy - 12;
+  const rightX = cx + 30, rightY = cy - 12;
+  const poleX = cx, poleY = cy + 12;
+  [[leftX, leftY, '#2a5db0'], [rightX, rightY, '#d9544f'], [poleX, poleY, '#1a2540']].forEach(([px, py, col]) => {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#1a2540'; ctx.lineWidth = 1; ctx.stroke();
+  });
+  let tipX, tipY;
+  if (switchPos === 'left') { tipX = leftX; tipY = leftY; }
+  else if (switchPos === 'right') { tipX = rightX; tipY = rightY; }
+  else { tipX = cx; tipY = cy - 16; }
+  ctx.strokeStyle = '#3a4050'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(poleX, poleY); ctx.lineTo(tipX, tipY); ctx.stroke();
+  ctx.lineCap = 'butt';
+  ctx.fillStyle = '#3a4050';
+  ctx.beginPath(); ctx.arc(tipX, tipY, 3, 0, Math.PI*2); ctx.fill();
+  // Terminal labels
+  ctx.fillStyle = '#2a5db0'; ctx.font = '8px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText(leftLabel, leftX - 5, leftY + 3);
+  ctx.fillStyle = '#d9544f'; ctx.textAlign = 'left';
+  ctx.fillText(rightLabel, rightX + 5, rightY + 3);
+  return { leftX, leftY, rightX, rightY, poleX, poleY };
+}
+
+// Single-pole single-throw push button switch
+function drawSPSTSwitch(ctx, cx, cy, closed) {
+  ctx.fillStyle = '#d8d8e0';
+  ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 1.5;
+  ctx.fillRect(cx - 25, cy - 4, 50, 16);
+  ctx.strokeRect(cx - 25, cy - 4, 50, 16);
+  // Two terminals
+  ctx.fillStyle = '#1a2540';
+  ctx.beginPath(); ctx.arc(cx - 18, cy + 4, 3, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + 18, cy + 4, 3, 0, Math.PI*2); ctx.fill();
+  // Lever
+  ctx.strokeStyle = '#3a4050'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - 18, cy + 4);
+  if (closed) ctx.lineTo(cx + 18, cy + 4);
+  else ctx.lineTo(cx + 14, cy - 12);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+  return { leftX: cx - 18, leftY: cy + 4, rightX: cx + 18, rightY: cy + 4 };
+}
+
+// Alligator clip — small jaw-shaped clip
+function drawAlligatorClip(ctx, cx, cy, color, side = 'top') {
+  ctx.fillStyle = color;
+  ctx.strokeStyle = '#1a2540';
+  ctx.lineWidth = 1;
+  if (side === 'top') {
+    ctx.fillRect(cx - 8, cy - 6, 16, 6);
+    ctx.strokeRect(cx - 8, cy - 6, 16, 6);
+    ctx.beginPath();
+    for (let i = 0; i < 9; i++) {
+      const px = cx - 8 + i*2;
+      const py = cy + (i%2 === 0 ? 0 : 3);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  } else {
+    ctx.fillRect(cx - 8, cy, 16, 6);
+    ctx.strokeRect(cx - 8, cy, 16, 6);
+    ctx.beginPath();
+    for (let i = 0; i < 9; i++) {
+      const px = cx - 8 + i*2;
+      const py = cy - (i%2 === 0 ? 0 : 3);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+}
+
+// Galvanometer — analog needle gauge
+// reading: number; max: range full-scale; label: short text inside dial
+function drawGalvanometer(ctx, cx, cy, reading, max, label = 'G') {
+  const r = 30;
+  ctx.fillStyle = '#fff';
+  ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  // Tick marks across the top
+  ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 1;
+  for (let i = -5; i <= 5; i++) {
+    const ang = -Math.PI/2 + i * Math.PI/12;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(ang)*(r-3), cy + Math.sin(ang)*(r-3));
+    ctx.lineTo(cx + Math.cos(ang)*(r-7), cy + Math.sin(ang)*(r-7));
+    ctx.stroke();
+  }
+  // Center "0"
+  ctx.fillStyle = '#1a2540';
+  ctx.font = '8px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('0', cx, cy - r + 14);
+  ctx.font = 'bold 10px sans-serif';
+  ctx.fillText(label, cx, cy + 6);
+  // Needle
+  const ratio = max > 0 ? reading/max : 0;
+  const ang = Math.max(-1.2, Math.min(1.2, ratio*1.2));
+  ctx.strokeStyle = '#d9544f'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + r - 12);
+  ctx.lineTo(cx + Math.sin(ang)*(r-10), cy + r - 12 - Math.cos(ang)*(r-2));
+  ctx.stroke();
+  ctx.fillStyle = '#3a4050';
+  ctx.beginPath(); ctx.arc(cx, cy + r - 12, 3, 0, Math.PI*2); ctx.fill();
+}
+
+// Coil viewed side-on (multiple ellipses)
+function drawCoil(ctx, cx, cy, w, h, turns = 8, color = '#7a4a20') {
+  ctx.strokeStyle = color; ctx.lineWidth = 2;
+  for (let i = -Math.floor(turns/2); i <= Math.floor(turns/2); i++) {
+    ctx.beginPath();
+    ctx.ellipse(cx + i*4, cy, w, h, 0, 0, Math.PI*2);
+    ctx.stroke();
+  }
+}
+
+// Bar magnet
+function drawBarMagnet(ctx, cx, cy, w, h, leftIsNorth) {
+  if (leftIsNorth) {
+    ctx.fillStyle = '#d9544f';
+    ctx.fillRect(cx - w/2, cy - h/2, w/2, h);
+    ctx.fillStyle = '#3a55a0';
+    ctx.fillRect(cx, cy - h/2, w/2, h);
+  } else {
+    ctx.fillStyle = '#3a55a0';
+    ctx.fillRect(cx - w/2, cy - h/2, w/2, h);
+    ctx.fillStyle = '#d9544f';
+    ctx.fillRect(cx, cy - h/2, w/2, h);
+  }
+  ctx.strokeStyle = '#1a2540'; ctx.lineWidth = 1;
+  ctx.strokeRect(cx - w/2, cy - h/2, w, h);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(leftIsNorth ? 'N' : 'S', cx - w/4, cy);
+  ctx.fillText(leftIsNorth ? 'S' : 'N', cx + w/4, cy);
+  ctx.textBaseline = 'alphabetic';
+}
+
+// Optical bench rail (horizontal scale with mounting holes)
+function drawOpticalBench(ctx, x, y, w, h) {
+  // Aluminum rail look
+  const grad = ctx.createLinearGradient(x, y, x, y+h);
+  grad.addColorStop(0, '#c0c4cc');
+  grad.addColorStop(0.5, '#90949c');
+  grad.addColorStop(1, '#787c84');
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = '#5a6068'; ctx.lineWidth = 1;
+  ctx.strokeRect(x, y, w, h);
+  // Cm scale on top
+  ctx.fillStyle = '#3a4050';
+  ctx.font = '8px sans-serif'; ctx.textAlign = 'center';
+  for (let i = 0; i <= 100; i += 10) {
+    const px = x + (i/100) * w;
+    ctx.beginPath();
+    ctx.moveTo(px, y); ctx.lineTo(px, y+5);
+    ctx.strokeStyle = '#3a4050';
+    ctx.stroke();
+    ctx.fillText(i, px, y - 2);
+  }
+  // mounting holes along bottom
+  ctx.fillStyle = '#2a3038';
+  for (let i = 0; i < w; i += 20) {
+    ctx.beginPath();
+    ctx.arc(x + i + 10, y + h - 4, 1.5, 0, Math.PI*2);
+    ctx.fill();
+  }
+}
+
+// Component holder/mount on optical bench (post + base)
+function drawOpticalMount(ctx, cx, baseY, height) {
+  // Black mounting post
+  ctx.fillStyle = '#2a2a30';
+  ctx.fillRect(cx - 3, baseY - height, 6, height);
+  // Base
+  ctx.fillStyle = '#1a1a20';
+  ctx.fillRect(cx - 12, baseY - 4, 24, 4);
+  ctx.strokeStyle = '#0a0a10';
+  ctx.strokeRect(cx - 12, baseY - 4, 24, 4);
+  // Knob
+  ctx.fillStyle = '#5a5a60';
+  ctx.beginPath(); ctx.arc(cx + 8, baseY - 2, 3, 0, Math.PI*2); ctx.fill();
+}
+
+// Light source (laser pointer / lamp)
+function drawLightSource(ctx, cx, cy, type = 'laser', color = '#d9544f') {
+  if (type === 'laser') {
+    // Body — black cylinder with red end
+    ctx.fillStyle = '#2a2a30';
+    ctx.fillRect(cx - 25, cy - 8, 40, 16);
+    ctx.strokeStyle = '#0a0a10'; ctx.lineWidth = 1;
+    ctx.strokeRect(cx - 25, cy - 8, 40, 16);
+    ctx.fillStyle = color;
+    ctx.fillRect(cx + 12, cy - 6, 6, 12);
+    ctx.strokeRect(cx + 12, cy - 6, 6, 12);
+    // Vent fins
+    for (let i = 0; i < 4; i++) {
+      ctx.strokeStyle = '#0a0a10';
+      ctx.beginPath();
+      ctx.moveTo(cx - 22 + i*5, cy - 8);
+      ctx.lineTo(cx - 22 + i*5, cy + 8);
+      ctx.stroke();
+    }
+    return { exitX: cx + 18, exitY: cy };
+  } else {
+    // Lamp — bulb
+    ctx.fillStyle = '#fff8e1';
+    ctx.strokeStyle = '#5a6a85'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    // base
+    ctx.fillStyle = '#888';
+    ctx.fillRect(cx - 8, cy + 10, 16, 6);
+    // glow
+    const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, 14);
+    glow.addColorStop(0, 'rgba(255,240,180,0.8)');
+    glow.addColorStop(1, 'rgba(255,240,180,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI*2); ctx.fill();
+    return { exitX: cx + 14, exitY: cy };
+  }
+}
+
+// Lens drawn on optical bench
+function drawLens(ctx, cx, baseY, focalSign = 1, glassH = 80) {
+  // Glass body
+  ctx.fillStyle = 'rgba(140, 200, 230, 0.5)';
+  ctx.strokeStyle = '#3a6a8a'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  if (focalSign > 0) {
+    // Converging: biconvex
+    ctx.moveTo(cx, baseY - glassH);
+    ctx.bezierCurveTo(cx + 12, baseY - glassH*0.7, cx + 12, baseY - glassH*0.3, cx, baseY);
+    ctx.bezierCurveTo(cx - 12, baseY - glassH*0.3, cx - 12, baseY - glassH*0.7, cx, baseY - glassH);
+  } else {
+    // Diverging: biconcave
+    ctx.moveTo(cx - 6, baseY - glassH);
+    ctx.lineTo(cx + 6, baseY - glassH);
+    ctx.bezierCurveTo(cx + 1, baseY - glassH*0.7, cx + 1, baseY - glassH*0.3, cx + 6, baseY);
+    ctx.lineTo(cx - 6, baseY);
+    ctx.bezierCurveTo(cx - 1, baseY - glassH*0.3, cx - 1, baseY - glassH*0.7, cx - 6, baseY - glassH);
+  }
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+}
+
+// Mirror (concave / convex / plane)
+function drawMirror(ctx, cx, baseY, height, type = 'concave') {
+  ctx.strokeStyle = '#3a4050';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  if (type === 'concave') {
+    ctx.arc(cx + 30, baseY - height/2, 70, Math.PI - 0.45, Math.PI + 0.45);
+  } else if (type === 'convex') {
+    ctx.arc(cx - 30, baseY - height/2, 70, -0.45, 0.45);
+  } else {
+    ctx.moveTo(cx, baseY - height); ctx.lineTo(cx, baseY);
+  }
+  ctx.stroke();
+  // Hatching behind to show "mirror back"
+  ctx.strokeStyle = '#888';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 8; i++) {
+    const yy = baseY - 8 - i*((height-16)/8);
+    if (type === 'convex') {
+      ctx.beginPath();
+      ctx.moveTo(cx + 4, yy); ctx.lineTo(cx + 12, yy - 5);
+      ctx.stroke();
+    } else if (type === 'concave') {
+      ctx.beginPath();
+      ctx.moveTo(cx - 4, yy); ctx.lineTo(cx - 12, yy - 5);
+      ctx.stroke();
+    }
+  }
+}
+
+// Wood/metal bench background
+function drawBenchTop(ctx, x, y, w, h) {
+  const grad = ctx.createLinearGradient(x, y, x, y+h);
+  grad.addColorStop(0, '#e8e0d0');
+  grad.addColorStop(1, '#d8d0c0');
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, y, w, h);
+}
+
+// Breadboard / circuit panel background
+function drawBoard(ctx, x, y, w, h) {
+  ctx.fillStyle = '#f0f0e8';
+  ctx.strokeStyle = '#a09a8a'; ctx.lineWidth = 1;
+  roundRectPath(ctx, x, y, w, h, 6); ctx.fill(); ctx.stroke();
+}
+
+// Wire helpers
+function wirePath(ctx, points, color = '#1a1a20', lw = 2) {
+  ctx.strokeStyle = color; ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+  ctx.stroke();
+}
+
+// Animated current dots flowing around a path
+function drawCurrentDots(ctx, path, phase, numDots = 6, color = '#f0b800') {
+  const segLens = [];
+  let total = 0;
+  for (let i = 0; i < path.length-1; i++) {
+    const dx = path[i+1][0] - path[i][0], dy = path[i+1][1] - path[i][1];
+    const L = Math.hypot(dx, dy);
+    segLens.push(L); total += L;
+  }
+  for (let d = 0; d < numDots; d++) {
+    const fraction = ((phase + d/numDots) % 1) * total;
+    let acc = 0;
+    for (let i = 0; i < path.length-1; i++) {
+      if (acc + segLens[i] >= fraction) {
+        const f = (fraction - acc) / segLens[i];
+        const x = path[i][0] + (path[i+1][0]-path[i][0])*f;
+        const y = path[i][1] + (path[i+1][1]-path[i][1])*f;
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = `${color}66`;
+        ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI*2); ctx.stroke();
+        break;
+      }
+      acc += segLens[i];
+    }
+  }
+}
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let trials = [];
+
+function getConfig() {
+  return document.querySelector('input[name="cfg"]:checked').value;
+}
+
+function compute() {
+  const V0 = +document.getElementById('V0').value;
+  const R1 = +document.getElementById('R1').value;
+  const R2 = +document.getElementById('R2').value;
+  const Req = getConfig() === 'series' ? R1 + R2 : (R1*R2)/(R1+R2);
+  const I = V0/Req;
+  return { V0, R1, R2, Req, I, P: V0*I };
+}
+
+function update() {
+  const { V0, R1, R2, Req, I, P } = compute();
+  document.getElementById('V0Val').textContent = V0.toFixed(1)+' V';
+  document.getElementById('R1Val').textContent = R1+' Ω';
+  document.getElementById('R2Val').textContent = R2+' Ω';
+  document.getElementById('Req').textContent = Req.toFixed(1)+' Ω';
+  document.getElementById('iPred').textContent = (I*1000).toFixed(2)+' mA';
+  document.getElementById('power').textContent = P.toFixed(3)+' W';
+  draw();
+}
+
+function record() {
+  const { V0, R1, R2, Req, I } = compute();
+  // Add 1% noise as "measurement"
+  const I_meas = I * (1 + (Math.random()-0.5)*0.02);
+  trials.push({ cfg: getConfig(), V0, R1, R2, Req, I_meas: I_meas*1000, I_pred: I*1000 });
+  renderTrials();
+}
+
+function clearTrials() { trials = []; renderTrials(); }
+
+function renderTrials() {
+  const tb = document.getElementById('dataBody');
+  if (trials.length === 0) { tb.innerHTML = '<tr><td colspan="8" style="color:#888; font-style:italic;">No readings yet.</td></tr>'; return; }
+  tb.innerHTML = trials.map((t,i) =>
+    `<tr><td>${i+1}</td><td>${t.cfg}</td><td>${t.V0.toFixed(1)}</td><td>${t.R1}</td><td>${t.R2}</td><td>${t.Req.toFixed(1)}</td><td>${t.I_meas.toFixed(2)}</td><td>${t.I_pred.toFixed(2)}</td></tr>`
+  ).join('');
+}
+
+let phase = 0;
+function draw() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+  drawBenchTop(ctx, 0, 0, W, H);
+
+  const { V0, R1, R2, Req, I } = compute();
+  const cfg = getConfig();
+
+  // === Voltmeter (top-left, like a panel meter) ===
+  drawMultimeter(ctx, 20, 20, 170, 180, V0.toFixed(2), 'V  DC', 'V_DC');
+  ctx.fillStyle = '#1a2540';
+  ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('VOLTMETER', 20 + 85, 16);
+
+  // === Ammeter (top-right) ===
+  drawMultimeter(ctx, W - 190, 20, 170, 180, (I*1000).toFixed(2), 'mA  DC', 'mA');
+  ctx.fillText('AMMETER', W - 190 + 85, 16);
+
+  // === Circuit board ===
+  drawBoard(ctx, 200, 220, W - 400, H - 240);
+
+  // Components
+  const battX = 90, battY = 270;
+  const battTerm = drawBattery(ctx, battX, battY, V0, 'POWER');
+
+  // Position resistors based on config
+  const r1x = W/2 - 50, r1y = 280;
+  const r2x = W/2 + 50, r2y = cfg === 'series' ? 280 : 350;
+
+  let r1Terms, r2Terms;
+
+  if (cfg === 'series') {
+    // R1 then R2 horizontal
+    r1Terms = drawResistor(ctx, r1x, r1y, true);
+    r2Terms = drawResistor(ctx, r2x, r2y, true);
+    // Wire between them
+    wirePath(ctx, [[r1Terms.rightX, r1Terms.rightY], [r2Terms.leftX, r2Terms.leftY]], '#1a1a20', 2);
+  } else {
+    // Parallel
+    r1Terms = drawResistor(ctx, r1x, r1y, true);
+    r2Terms = drawResistor(ctx, r1x, r2y, true);
+    // Tie left ends together, right ends together
+    wirePath(ctx, [[r1Terms.leftX, r1Terms.leftY], [r1Terms.leftX, r2Terms.leftY], [r2Terms.leftX, r2Terms.leftY]], '#1a1a20', 2);
+    wirePath(ctx, [[r1Terms.rightX, r1Terms.rightY], [r1Terms.rightX, r2Terms.rightY], [r2Terms.rightX, r2Terms.rightY]], '#1a1a20', 2);
+  }
+
+  // Battery + → ammeter (top of circuit) → leftmost resistor terminal
+  // For visualization, draw an "ammeter" symbol inline as a circled "A"
+  const amX = battX + 50, amY = 240;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#3a4050'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(amX, amY, 14, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#3a4050'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('A', amX, amY+4);
+
+  // Wire batt+ → up → ammeter
+  wirePath(ctx, [[battTerm.plusX, battTerm.plusY], [battTerm.plusX, 240], [amX - 14, 240]], '#cc2020', 2);
+  // Ammeter → leftmost resistor lead
+  let leftIn, rightOut;
+  if (cfg === 'series') {
+    leftIn = { x: r1Terms.leftX, y: r1Terms.leftY };
+    rightOut = { x: r2Terms.rightX, y: r2Terms.rightY };
+  } else {
+    leftIn = { x: r1Terms.leftX, y: 280 };  // top-left junction
+    rightOut = { x: r1Terms.rightX, y: 280 }; // top-right junction
+  }
+  wirePath(ctx, [[amX + 14, 240], [leftIn.x, 240], [leftIn.x, leftIn.y]], '#1a1a20', 2);
+  // rightmost resistor lead → batt -
+  wirePath(ctx, [[rightOut.x, rightOut.y], [rightOut.x + 30, rightOut.y], [rightOut.x + 30, 240], [W - 70, 240], [W - 70, battY + 40], [battTerm.minusX + 30, battY + 40], [battTerm.minusX + 30, battTerm.minusY], [battTerm.minusX, battTerm.minusY]], '#1a1a20', 2);
+
+  // Voltmeter probes — on the load (parallel to resistors)
+  const vMeterRedX = leftIn.x, vMeterRedY = leftIn.y - 20;
+  const vMeterBlackX = rightOut.x, vMeterBlackY = rightOut.y - 20;
+  ctx.strokeStyle = '#cc2020'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(20 + 170 - 30, 20 + 180 - 14);  // voltmeter red jack
+  ctx.bezierCurveTo(20 + 170 - 30, 220, vMeterRedX - 50, vMeterRedY - 20, vMeterRedX, vMeterRedY);
+  ctx.stroke();
+  ctx.strokeStyle = '#1a1a20'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(20 + 30, 20 + 180 - 14);  // voltmeter black jack
+  ctx.bezierCurveTo(20 + 30, 220, vMeterBlackX - 100, vMeterBlackY - 20, vMeterBlackX, vMeterBlackY);
+  ctx.stroke();
+  drawAlligatorClip(ctx, vMeterRedX, vMeterRedY, '#cc2020', 'top');
+  drawAlligatorClip(ctx, vMeterBlackX, vMeterBlackY, '#1a1a20', 'top');
+
+  // Component labels
+  ctx.fillStyle = '#1a2540';
+  ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('R₁ = '+R1+' Ω', r1x, r1y + 28);
+  ctx.fillText('R₂ = '+R2+' Ω', r2x, r2y + 28);
+
+  // Animated current dots
+  phase = (phase + 0.005) % 1;
+  let path;
+  if (cfg === 'series') {
+    path = [
+      [battTerm.plusX, battTerm.plusY], [battTerm.plusX, 240], [amX - 14, 240],
+      [amX + 14, 240], [r1Terms.leftX, 240], [r1Terms.leftX, r1Terms.leftY],
+      [r1Terms.rightX, r1Terms.rightY], [r2Terms.leftX, r2Terms.leftY],
+      [r2Terms.rightX, r2Terms.rightY], [r2Terms.rightX + 30, r2Terms.rightY],
+      [r2Terms.rightX + 30, 240], [W - 70, 240], [W - 70, battY + 40],
+      [battTerm.minusX + 30, battY + 40], [battTerm.minusX + 30, battTerm.minusY],
+      [battTerm.minusX, battTerm.minusY]
+    ];
+  } else {
+    path = [
+      [battTerm.plusX, battTerm.plusY], [battTerm.plusX, 240], [amX - 14, 240],
+      [amX + 14, 240], [leftIn.x, 240], [leftIn.x, r1Terms.leftY],
+      [r1Terms.rightX, r1Terms.rightY], [r1Terms.rightX, 240],
+      [W - 70, 240], [W - 70, battY + 40],
+      [battTerm.minusX + 30, battY + 40], [battTerm.minusX + 30, battTerm.minusY],
+      [battTerm.minusX, battTerm.minusY]
+    ];
+  }
+  drawCurrentDots(ctx, path, phase, 6);
+
+  // Title
+  ctx.fillStyle = '#1a3a7a';
+  ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('DC Circuit — '+(cfg === 'series' ? 'SERIES (R₁ + R₂)' : 'PARALLEL (R₁ ∥ R₂)')+'  •  R_eq = '+Req.toFixed(1)+' Ω', 200, 215);
+}
+
+['V0','R1','R2'].forEach(id => document.getElementById(id).addEventListener('input', update));
+document.querySelectorAll('input[name="cfg"]').forEach(r => r.addEventListener('change', update));
+update();
+function loop() { draw(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+
+// =========================================================
+// PhysiLab Mission System for Lab 3
+// =========================================================
+const missions = [
+  // Part A — Ohm's Law (R fixed at series 100+100=200 Ω, vary V)
+  { id: 1, title: "Part A · Trial 1: V₀ = 3 V, SERIES, R₁=R₂=100 Ω",
+    desc: "Set Config = SERIES. Set R₁ = 100, R₂ = 100. Set V₀ = 3 V. Click Record Reading. Expected I ≈ 15 mA (R_eq = 200 Ω).",
+    check: () => isSeries() && near(R1Val(),100,5) && near(R2Val(),100,5) && near(V0Val(),3,0.25) && trialsHas('series', 3, 100, 100) },
+  { id: 2, title: "Part A · Trial 2: V₀ = 6 V (same R₁, R₂)",
+    desc: "Keep SERIES, R₁=R₂=100. Change V₀ = 6 V. Record. Expected I ≈ 30 mA.",
+    check: () => isSeries() && near(R1Val(),100,5) && near(R2Val(),100,5) && near(V0Val(),6,0.25) && trialsHas('series', 6, 100, 100) },
+  { id: 3, title: "Part A · Trial 3: V₀ = 9 V",
+    desc: "Keep SERIES, R₁=R₂=100. Change V₀ = 9 V. Record. Expected I ≈ 45 mA.",
+    check: () => isSeries() && near(R1Val(),100,5) && near(R2Val(),100,5) && near(V0Val(),9,0.25) && trialsHas('series', 9, 100, 100) },
+  { id: 4, title: "Part A · Trial 4: V₀ = 12 V",
+    desc: "Keep SERIES, R₁=R₂=100. Change V₀ = 12 V. Record. Expected I ≈ 60 mA.",
+    check: () => isSeries() && near(R1Val(),100,5) && near(R2Val(),100,5) && near(V0Val(),12,0.25) && trialsHas('series', 12, 100, 100) },
+  { id: 5, title: "Part A · Trial 5: V₀ = 15 V",
+    desc: "Keep SERIES, R₁=R₂=100. Change V₀ = 15 V. Record. Expected I ≈ 75 mA.",
+    check: () => isSeries() && near(R1Val(),100,5) && near(R2Val(),100,5) && near(V0Val(),15,0.25) && trialsHas('series', 15, 100, 100) },
+  // Part B — Series and Parallel combinations (V₀ = 9 V)
+  { id: 6, title: "Part B Series · Trial 1: R₁=100, R₂=200",
+    desc: "Stay in SERIES. Set V₀ = 9 V, R₁ = 100, R₂ = 200. Record. Expected R_eq = 300 Ω, I ≈ 30 mA.",
+    check: () => isSeries() && near(V0Val(),9,0.25) && near(R1Val(),100,5) && near(R2Val(),200,5) && trialsHas('series', 9, 100, 200) },
+  { id: 7, title: "Part B Series · Trial 2: R₁=R₂=100",
+    desc: "Stay in SERIES. Set R₂ = 100 (R₁ already 100). Keep V₀ = 9 V. Record. Expected R_eq = 200 Ω, I ≈ 45 mA.",
+    check: () => isSeries() && near(V0Val(),9,0.25) && near(R1Val(),100,5) && near(R2Val(),100,5) && trialsHas('series', 9, 100, 100) },
+  { id: 8, title: "Part B Parallel · Trial 1: R₁=100, R₂=200",
+    desc: "Switch Config to PARALLEL. Set V₀ = 9 V, R₁ = 100, R₂ = 200. Record. Expected R_eq ≈ 66.67 Ω, I ≈ 135 mA.",
+    check: () => isParallel() && near(V0Val(),9,0.25) && near(R1Val(),100,5) && near(R2Val(),200,5) && trialsHas('parallel', 9, 100, 200) },
+  { id: 9, title: "Part B Parallel · Trial 2: R₁=R₂=100",
+    desc: "Stay in PARALLEL. Set R₂ = 100. Keep V₀ = 9 V. Record. Expected R_eq = 50 Ω, I ≈ 180 mA.",
+    check: () => isParallel() && near(V0Val(),9,0.25) && near(R1Val(),100,5) && near(R2Val(),100,5) && trialsHas('parallel', 9, 100, 100) },
+];
+
+let currentMission = 0;
+let missionDone = new Array(9).fill(false);
+
+function isSeries()   { return getConfig() === 'series'; }
+function isParallel() { return getConfig() === 'parallel'; }
+function V0Val() { return +document.getElementById('V0').value; }
+function R1Val() { return +document.getElementById('R1').value; }
+function R2Val() { return +document.getElementById('R2').value; }
+function near(actual, target, tol) { return Math.abs(actual - target) <= tol; }
+
+function trialsHas(cfg, V0, R1, R2) {
+  return trials.some(t =>
+    t.cfg === cfg &&
+    Math.abs(t.V0 - V0) < 0.5 &&
+    Math.abs(t.R1 - R1) < 6 &&
+    Math.abs(t.R2 - R2) < 6
+  );
+}
+
+function renderMissions() {
+  const ul = document.getElementById('missionList');
+  // Build with section labels
+  let html = '';
+  missions.forEach((m, i) => {
+    if (i === 0) html += '<div class="mission-section-label">PART A &mdash; OHM\'S LAW (Table 1)</div>';
+    if (i === 5) html += '<div class="mission-section-label">PART B &mdash; SERIES &amp; PARALLEL (Table 2)</div>';
+    const cls = missionDone[i] ? 'done' : (i === currentMission ? 'active' : '');
+    const dot = missionDone[i] ? '✓' : (i + 1);
+    html += `<li class="${cls}"><span class="mission-dot">${dot}</span><div><b>${m.title}</b><br><span style="opacity:0.85;">${m.desc}</span></div></li>`;
+  });
+  ul.innerHTML = html;
+  const done = missionDone.filter(x => x).length;
+  document.getElementById('missionProgress').textContent = `${done} / 9 complete`;
+}
+
+function checkMission() {
+  const status = document.getElementById('missionStatus');
+  if (currentMission >= missions.length) {
+    status.textContent = '✨ All missions complete! Great work.';
+    status.className = 'mission-status ok';
+    return;
+  }
+  const m = missions[currentMission];
+  if (m.check()) {
+    missionDone[currentMission] = true;
+    currentMission++;
+    if (currentMission >= missions.length) {
+      status.textContent = '✨ All 9 missions complete — you are ready for the analysis questions!';
+      status.className = 'mission-status ok';
+    } else {
+      status.textContent = `✓ Mission ${m.id} complete! Now: ${missions[currentMission].title}`;
+      status.className = 'mission-status ok';
+    }
+  } else {
+    status.textContent = '✗ Sliders not at the required values, or you have not clicked Record Reading yet for this trial.';
+    status.className = 'mission-status fail';
+  }
+  renderMissions();
+}
+
+function resetMissions() {
+  currentMission = 0;
+  missionDone = new Array(9).fill(false);
+  const status = document.getElementById('missionStatus');
+  status.textContent = 'Set the controls per the active mission, click Record Reading, then check.';
+  status.className = 'mission-status';
+  renderMissions();
+}
+
+renderMissions();
+
+</script>
+</body>
+</html>
